@@ -1,4 +1,4 @@
-# 🚑 MotoResQ – Emergency Fuel & Mechanic Assistance
+# MotoResQ – Emergency Fuel & Mechanic Assistance
 
 MotoResQ is a web-based emergency assistance platform that connects stranded vehicle owners with nearby fuel stations and mechanics in real time. The project uses live location tracking and an optimized pathfinding algorithm to help users receive assistance as quickly as possible.
 
@@ -6,19 +6,19 @@ Designed as an academic team project, MotoResQ demonstrates the integration of n
 
 ---
 
-## ✨ Features
+##  Features
 
-- 🚗 Request emergency fuel delivery or mechanic assistance
-- 📍 Real-time user location tracking
-- 🗺️ Interactive map powered by OpenStreetMap
-- ⚡ Fast route calculation using the A* pathfinding algorithm
-- 🔧 Dedicated dashboard for service providers
-- 🚚 Live request tracking from user to provider
-- 📱 Responsive and user-friendly interface
+-  Request emergency fuel delivery or mechanic assistance
+-  Real-time user location tracking
+-  Interactive map powered by OpenStreetMap
+-  Fast route calculation using the A* pathfinding algorithm
+-  Dedicated dashboard for service providers
+-  Live request tracking from user to provider
+-  Responsive and user-friendly interface
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Technology | Purpose |
 |------------|---------|
@@ -34,7 +34,7 @@ Designed as an academic team project, MotoResQ demonstrates the integration of n
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```text
 MotoResQ/
@@ -52,7 +52,7 @@ MotoResQ/
 
 ---
 
-## 🚀 How It Works
+##  How It Works
 
 1. The user requests emergency assistance.
 2. The application fetches the user's current location.
@@ -63,7 +63,7 @@ MotoResQ/
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Clone the repository
 
@@ -109,7 +109,7 @@ Add screenshots of:
 
 ---
 
-## 💡 Challenges Faced
+##  Challenges Faced
 
 - Implementing HTTP communication using Winsock2
 - Integrating real-time geolocation
@@ -119,7 +119,7 @@ Add screenshots of:
 
 ---
 
-## 🔮 Future Improvements
+##  Future Improvements
 
 - User Authentication
 - Database Integration (MongoDB/MySQL)
@@ -133,18 +133,16 @@ Add screenshots of:
 
 
 
-## 📄 License
+##  License
 
 This project is developed for educational purposes.
 
 ---
 
-## 👨‍💻 Author
+##  Author
 
-**Mohit Kumar Yadav**
-
-- GitHub: https://github.com/mohityadav24952-ai
+**Suraj barthwal**
 
 ---
 
-⭐ If you found this project helpful, don't forget to give it a star!
+ If you found this project helpful, don't forget to give it a star!
