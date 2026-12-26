@@ -9,11 +9,13 @@ mkdir -p "$D"/{debs,root,auth,apt/lists/partial,apt/cache/archives/partial}
 fetch_postgres() {
   [ -f "$D/root/usr/share/postgresql/18/extension/postgis.control" ] && return
   # A private package index: the system one may be stale, and refreshing that needs root.
-  local opt=(-o Dir::State::lists="$D/apt/lists" -o Dir::Cache="$D/apt/cache" -o APT::Sandbox::User="" -o Debug::NoLocking=1)
+  # Any Postgres already installed (GitHub's machines have one) is left out of the package status, or it would not be downloaded.
+  # What the other programs need goes too: some need that Postgres, and nothing here is really installed.
+  awk 'BEGIN { RS = ""; ORS = "\n\n" } !/^Package: (postgresql|libpq)/' /var/lib/dpkg/status | sed -E '/^(Pre-Depends|Depends|Breaks|Conflicts):/d' > "$D/apt/status"
+  local opt=(-o Dir::State::status="$D/apt/status" -o Dir::State::lists="$D/apt/lists" -o Dir::Cache="$D/apt/cache" -o APT::Sandbox::User="" -o Debug::NoLocking=1)
   apt-get "${opt[@]}" update -qq
   cd "$D/debs"
-  # --reinstall, or a machine that already has Postgres (GitHub's do) would leave it out of the list.
-  apt-get "${opt[@]}" install -s --reinstall --no-install-recommends postgresql-18 postgresql-client-18 postgresql-18-postgis-3 postgresql-18-postgis-3-scripts | awk '/^Inst/{print $2}' \
+  apt-get "${opt[@]}" install -s --no-install-recommends postgresql-18 postgresql-18-postgis-3 postgresql-18-postgis-3-scripts | awk '/^Inst/{print $2}' \
     | xargs -P 6 -n 8 apt-get "${opt[@]}" download -qq
   for f in *.deb; do dpkg -x "$f" "$D/root"; done
   # Normally created by the package's install step.
