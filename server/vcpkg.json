@@ -1,0 +1,13 @@
+{
+  "name": "motoresq-server",
+  "version": "0.1.0",
+  "builtin-baseline": "5d4a3dc90c0b3773f3bac81bf41297b54328f471",
+  "dependencies": [
+    { "name": "drogon", "default-features": false, "features": ["postgres"] },
+    "jwt-cpp",
+    "openssl"
+  ],
+  "features": {
+    "tests": { "description": "Unit and integration tests", "dependencies": ["doctest"] }
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.next-demo/
+server/build/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/
+*.log
+client/public/maplibre/

@@ -1,0 +1,75 @@
+# The two services of the real app. Steps: docs/deployment.md. The public demo has its own file, render.demo.yaml.
+# Replace OWNER with your GitHub name in small letters before creating the Blueprint.
+services:
+  - type: web
+    name: motoresq-server
+    runtime: image
+    image:
+      url: ghcr.io/OWNER/motoresq-server:latest
+      creds:
+        fromRegistryCreds:
+          name: github
+    region: singapore
+    plan: 0.5c-512mb
+    numInstances: 1
+    healthCheckPath: /health
+    maxShutdownDelaySeconds: 30
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DB_CONNECTIONS
+        value: "8"
+      - key: APP_URL              # https://motoresq-client.onrender.com, later your own domain
+        sync: false
+      - key: ALLOWED_ORIGINS      # the same address; several separated by commas
+        sync: false
+      - key: DATABASE_URL         # Supabase > Connect > Session pooler, with ?sslmode=require at the end
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+
+  - type: web
+    name: motoresq-client
+    runtime: node
+    rootDir: client
+    region: singapore
+    plan: 0.5c-512mb
+    branch: main
+    autoDeployTrigger: checksPass # a push to main goes live once the tests on GitHub have passed
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start -- -H 0.0.0.0
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # These end up in the browser. No secret may ever be added here.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_MAP_STYLE_LIGHT
+        sync: false
+      - key: NEXT_PUBLIC_MAP_STYLE_DARK
+        sync: false
+      - key: NEXT_PUBLIC_AUTH_GOOGLE
+        value: "false"
+      - key: NEXT_PUBLIC_AUTH_PHONE
+        value: "false"

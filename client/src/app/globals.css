@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Black on white, with grey for what is quiet. Red is kept for emergencies and mistakes, so it always means something. */
+:root {
+  --ground: #ffffff; --panel: #ffffff; --fill: #f3f3f3; --ink: #000000; --soft: #545454; --line: #e2e2e2; --field: #868686;
+  --sign: #000000; --on-sign: #ffffff; --cap: #000000; --on-cap: #ffffff; --danger: #c4161c; --call: #c4161c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #000000; --panel: #0d0d0d; --fill: #1f1f1f; --ink: #ffffff; --soft: #b3b3b3; --line: #333333; --field: #8a8a8a;
+    --sign: #ffffff; --on-sign: #000000; --cap: #ffffff; --on-cap: #000000; --danger: #ff8078; --call: #cf2229;
+  }
+}
+@theme inline {
+  --color-ground: var(--ground); --color-panel: var(--panel); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-field: var(--field);
+  --color-sign: var(--sign); --color-on-sign: var(--on-sign); --color-cap: var(--cap); --color-on-cap: var(--on-cap);
+  --color-danger: var(--danger); --color-call: var(--call); --color-fill: var(--fill);
+  --font-sans: var(--font-latin), var(--font-devanagari), system-ui, sans-serif;
+}
+html { color-scheme: light dark; }
+* { scrollbar-width: thin; scrollbar-color: var(--field) transparent; }
+body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ground); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.12; letter-spacing: -.02em; }
+button, summary, label:has(input) { cursor: pointer; }
+
+/* Map pages fill the space under the header. */
+body:has(.map-page) { height: 100dvh; overflow: hidden; }
+main:has(> .map-page) { max-width: none; min-height: 0; padding: 0; }
+.map-page { position: relative; height: 100%; overflow: clip; }
+@media (min-width: 64rem) {
+  .map-page { display: flex; flex-direction: row-reverse; max-width: 100rem; margin-inline: auto; }
+  .map-page > .map { margin: 1.5rem 1.5rem 1.5rem 0; border-radius: .75rem; overflow: hidden; }
+}
+.map-pin { cursor: grab; }
+.map-vehicle { z-index: 3; transition: opacity .3s; }
+.map-vehicle[data-stale=true] { opacity: .55; }
+.map-small .map-vehicle svg { width: 36px; height: 36px; }
+.map-pin svg, .map-flag svg, .map-vehicle svg { display: block; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .4)); }
+.map-time { padding: .5rem .75rem; white-space: nowrap; background: var(--panel); color: var(--ink); font: 600 1rem/1 var(--font-sans); border-radius: .4rem; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
+.map-time[aria-pressed=true] { z-index: 2; background: var(--sign); color: var(--on-sign); }
+.maplibregl-ctrl-group button { width: 48px !important; height: 48px !important; }
+.maplibregl-ctrl button:focus-visible, .maplibregl-canvas:focus-visible { outline: 3px solid #000 !important; outline-offset: -3px; box-shadow: inset 0 0 0 5px #fff !important; }
+.maplibregl-ctrl.maplibregl-ctrl-attrib { background: var(--panel); color: var(--ink); }
+.maplibregl-ctrl-attrib a { color: inherit !important; }
+.maplibregl-map { font-family: inherit !important; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

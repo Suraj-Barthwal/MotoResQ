@@ -1,0 +1,25 @@
+# The whole app on one computer with Docker, using the settings in .env and client/.env.local.
+# First start Supabase: npx supabase start. Docker Desktop needs "Enable host networking" (Settings > Resources > Network),
+# because sign-in tokens name the address 127.0.0.1, which must mean the same thing inside and outside.
+services:
+  payments:
+    image: node:24-slim
+    network_mode: host
+    working_dir: /app
+    volumes: [./tools/stripe-local.mjs:/app/stripe-local.mjs:ro]
+    command: node stripe-local.mjs
+  server:
+    build: { context: server, target: server }
+    network_mode: host
+    env_file: .env
+    environment: { DATA_DIR: /app/data, TRUST_PROXY: "false" }
+    depends_on: [payments]
+    restart: unless-stopped
+  client:
+    image: node:24-slim
+    network_mode: host
+    working_dir: /app
+    volumes: [./client:/app, client_modules:/app/node_modules]
+    command: sh -c "npm ci && npm run dev"
+volumes:
+  client_modules:

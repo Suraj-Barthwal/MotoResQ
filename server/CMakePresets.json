@@ -1,0 +1,17 @@
+{
+  "version": 6,
+  "configurePresets": [
+    { "name": "base", "hidden": true, "generator": "Ninja", "binaryDir": "${sourceDir}/build",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "VCPKG_MANIFEST_FEATURES": "tests" } },
+    { "name": "windows", "inherits": "base",
+      "cacheVariables": { "VCPKG_TARGET_TRIPLET": "x64-windows-release", "VCPKG_HOST_TRIPLET": "x64-windows-release" } },
+    { "name": "linux", "inherits": "base",
+      "cacheVariables": { "VCPKG_TARGET_TRIPLET": "x64-linux-release", "VCPKG_HOST_TRIPLET": "x64-linux-release" } }
+  ],
+  "buildPresets": [ { "name": "windows", "configurePreset": "windows" }, { "name": "linux", "configurePreset": "linux" } ],
+  "testPresets": [
+    { "name": "windows", "configurePreset": "windows", "output": { "outputOnFailure": true } },
+    { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } }
+  ]
+}

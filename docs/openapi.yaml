@@ -1,0 +1,1673 @@
+openapi: "3.1.0"
+info:
+  title: "MotoResQ API"
+  version: "0.1.0"
+  description: "The contract between the Next.js client and the C++ server. Money is integer INR paise and times are UTC. x-status says whether an operation is built or planned; x-access names who may call it. Role and ownership are checked against the database on every request.\n\nThe public demo (APP_ENV=demo) answers only the operations a customer needs, and adds /demo-pay/ for its pretend cards.\n\nLive updates use private Supabase Realtime Broadcast channels: user:{id}, provider:{id} and admin:ops. The server sends each update to the people on the trip at that moment. Events: position (where the driver is, with ETA and distance), changed (a trip has a new status; ask for it again) and message.\n"
+servers: [{"url": "http://localhost:8787", "description": "Local"}]
+security: [{"session": []}]
+paths:
+  "/health":
+    get:
+      operationId: "getHealth"
+      summary: "Liveness, does not touch the database"
+      tags: ["Phase 1"]
+      x-access: "public"
+      x-status: "built"
+      security: []
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/ready":
+    get:
+      operationId: "getReady"
+      summary: "Readiness including the database; 503 when it is down"
+      tags: ["Phase 1"]
+      x-access: "public"
+      x-status: "built"
+      security: []
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ready"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/services":
+    get:
+      operationId: "getServices"
+      summary: "Service catalogue with items and helplines"
+      tags: ["Phase 1"]
+      x-access: "public"
+      x-status: "built"
+      security: []
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ServiceList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/me":
+    get:
+      operationId: "getMe"
+      summary: "Own profile with provider and driver links"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Me"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    patch:
+      operationId: "patchMe"
+      summary: "Update own name, phone or language"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MePatch"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Me"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/me/vehicles":
+    get:
+      operationId: "getMeVehicles"
+      summary: "Own saved vehicles"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VehicleList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    post:
+      operationId: "postMeVehicles"
+      summary: "Save a vehicle, up to 10"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VehicleInput"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Vehicle"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/me/vehicles/{id}":
+    delete:
+      operationId: "deleteMeVehiclesId"
+      summary: "Remove a vehicle"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Removed"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider":
+    get:
+      operationId: "getProvider"
+      summary: "Own business"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Provider"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    post:
+      operationId: "postProvider"
+      summary: "Apply as a provider; starts as pending"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProviderInput"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Provider"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/application":
+    put:
+      operationId: "putProviderApplication"
+      summary: "Correct a pending or rejected application"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProviderInput"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Provider"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/online":
+    put:
+      operationId: "putProviderOnline"
+      summary: "Start or stop taking requests"
+      tags: ["Phase 1"]
+      x-access: "provider"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Online"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Provider"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/drivers":
+    get:
+      operationId: "getProviderDrivers"
+      summary: "Own drivers and open invitations"
+      tags: ["Phase 1"]
+      x-access: "provider"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Crew"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/drivers/{id}":
+    delete:
+      operationId: "deleteProviderDriversId"
+      summary: "Remove a driver without an active job"
+      tags: ["Phase 1"]
+      x-access: "provider"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Removed"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/invites":
+    post:
+      operationId: "postProviderInvites"
+      summary: "Invite a driver; the link is returned once"
+      tags: ["Phase 1"]
+      x-access: "provider"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InviteInput"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InviteLink"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/invites/{id}":
+    delete:
+      operationId: "deleteProviderInvitesId"
+      summary: "Cancel an invitation"
+      tags: ["Phase 1"]
+      x-access: "provider"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Removed"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/invites/accept":
+    post:
+      operationId: "postInvitesAccept"
+      summary: "Join as a driver using the invited email"
+      tags: ["Phase 1"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InviteAccept"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Joined"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/providers":
+    get:
+      operationId: "getAdminProviders"
+      summary: "Providers by status, 50 at a time (status, offset)"
+      tags: ["Phase 1"]
+      x-access: "admin"
+      x-status: "built"
+      parameters:
+        - {"name": "status", "in": "query", "schema": {"type": "string"}}
+        - {"name": "offset", "in": "query", "schema": {"type": "integer"}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminProviders"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/providers/{id}/review":
+    post:
+      operationId: "postAdminProvidersIdReview"
+      summary: "Approve, reject, suspend or reinstate"
+      tags: ["Phase 1"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Review"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Reviewed"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/users":
+    get:
+      operationId: "getAdminUsers"
+      summary: "Search people (q, offset)"
+      tags: ["Phase 1"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "q", "in": "query", "schema": {"type": "string"}}, {"name": "offset", "in": "query", "schema": {"type": "integer"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminUsers"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/users/{id}/suspension":
+    post:
+      operationId: "postAdminUsersIdSuspension"
+      summary: "Suspend or reinstate; effective on the next request"
+      tags: ["Phase 1"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Suspension"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Suspended"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/users/{id}/admin":
+    post:
+      operationId: "postAdminUsersIdAdmin"
+      summary: "Grant or revoke admin"
+      tags: ["Phase 1"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminGrant"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RoleChanged"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/geocode":
+    get:
+      operationId: "getGeocode"
+      summary: "Search addresses and roads (q, lat, lng)"
+      tags: ["Phase 2"]
+      x-access: "public"
+      x-status: "built"
+      security: []
+      parameters:
+        - {"name": "q", "in": "query", "schema": {"type": "string"}}
+        - {"name": "lat", "in": "query", "schema": {"type": "number"}}
+        - {"name": "lng", "in": "query", "schema": {"type": "number"}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PlaceList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/reverse-geocode":
+    get:
+      operationId: "getReverseGeocode"
+      summary: "Name a point (lat, lng)"
+      tags: ["Phase 2"]
+      x-access: "public"
+      x-status: "built"
+      security: []
+      parameters: [{"name": "lat", "in": "query", "schema": {"type": "number"}}, {"name": "lng", "in": "query", "schema": {"type": "number"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Place"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/providers/nearby":
+    get:
+      operationId: "getProvidersNearby"
+      summary: "Available providers with ETA, rating and exact price (service_id, lat, lng, item_id, quantity, dest_lat, dest_lng)"
+      tags: ["Phase 2"]
+      x-access: "public"
+      x-status: "built"
+      security: []
+      parameters:
+        - {"name": "service_id", "in": "query", "schema": {"type": "string"}}
+        - {"name": "lat", "in": "query", "schema": {"type": "number"}}
+        - {"name": "lng", "in": "query", "schema": {"type": "number"}}
+        - {"name": "item_id", "in": "query", "schema": {"type": "string"}}
+        - {"name": "quantity", "in": "query", "schema": {"type": "number"}}
+        - {"name": "dest_lat", "in": "query", "schema": {"type": "number"}}
+        - {"name": "dest_lng", "in": "query", "schema": {"type": "number"}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/NearbyList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/routes":
+    get:
+      operationId: "getRoutes"
+      summary: "A* route between two points (from, to)"
+      tags: ["Phase 2"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "from", "in": "query", "schema": {"type": "string"}}, {"name": "to", "in": "query", "schema": {"type": "string"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Route"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips":
+    post:
+      operationId: "postTrips"
+      summary: "Request help. Needs Idempotency-Key. Prices are computed here, never accepted from the client"
+      tags: ["Phase 3"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "Idempotency-Key", "in": "header", "required": true, "schema": {"type": "string", "minLength": 8, "maxLength": 80}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TripInput"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    get:
+      operationId: "getTrips"
+      summary: "Own history for any role (cursor)"
+      tags: ["Phase 3"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "cursor", "in": "query", "schema": {"type": "string"}}, {"name": "open", "in": "query", "description": "1 for running trips only", "schema": {"type": "string"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TripList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/active":
+    get:
+      operationId: "getTripsActive"
+      summary: "The trip to resume after a refresh"
+      tags: ["Phase 3"]
+      x-access: "user"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"type": "object", "properties": {"trip": {"oneOf": [{"$ref": "#/components/schemas/Trip"}, {"type": "null"}]}}, "required": ["trip"]}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}":
+    get:
+      operationId: "getTripsId"
+      summary: "One trip; fields depend on the caller. The PIN is shown to the customer only"
+      tags: ["Phase 3"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/cancellation":
+    get:
+      operationId: "getTripsIdCancellation"
+      summary: "Fee that would apply now"
+      tags: ["Phase 3"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CancelQuote"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/cancel":
+    post:
+      operationId: "postTripsIdCancel"
+      summary: "Cancel as customer or provider"
+      tags: ["Phase 3"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Cancel"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/retry":
+    post:
+      operationId: "postTripsIdRetry"
+      summary: "Search again after no provider was found, as a new trip at the same price (within an hour)"
+      tags: ["Phase 3"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/pin":
+    post:
+      operationId: "postTripsIdPin"
+      summary: "New PIN for the customer after five wrong tries"
+      tags: ["Phase 3"]
+      x-access: "customer"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/assignment":
+    put:
+      operationId: "putProviderAssignment"
+      summary: "Choose drivers automatically, or by hand"
+      tags: ["Phase 3"]
+      x-access: "provider"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"auto_assign": {"type": "boolean"}}, "required": ["auto_assign"]}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Provider"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/offers":
+    get:
+      operationId: "getProviderOffers"
+      summary: "Pending offers with their deadlines"
+      tags: ["Phase 3"]
+      x-access: "provider"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OfferList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/offers/{id}/accept":
+    post:
+      operationId: "postOffersIdAccept"
+      summary: "Accept; 409 if expired or taken"
+      tags: ["Phase 3"]
+      x-access: "provider"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/offers/{id}/decline":
+    post:
+      operationId: "postOffersIdDecline"
+      summary: "Decline"
+      tags: ["Phase 3"]
+      x-access: "provider"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/driver":
+    post:
+      operationId: "postTripsIdDriver"
+      summary: "Assign or change the driver"
+      tags: ["Phase 3"]
+      x-access: "provider"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AssignDriver"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/driver/online":
+    put:
+      operationId: "putDriverOnline"
+      summary: "Start or stop work"
+      tags: ["Phase 4"]
+      x-access: "driver"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Online"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DriverState"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/driver/locations":
+    post:
+      operationId: "postDriverLocations"
+      summary: "Batch of positions, oldest first; accepts a queue built up offline"
+      tags: ["Phase 4"]
+      x-access: "driver"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LocationBatch"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DriverState"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/advance":
+    post:
+      operationId: "postTripsIdAdvance"
+      summary: "Driver stage change, with PIN where required"
+      tags: ["Phase 4"]
+      x-access: "driver"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Advance"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/route":
+    get:
+      operationId: "getTripsIdRoute"
+      summary: "Current route, steps, ETA"
+      tags: ["Phase 4"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Route"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/messages":
+    get:
+      operationId: "getTripsIdMessages"
+      summary: "Chat history"
+      tags: ["Phase 4"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MessageList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    post:
+      operationId: "postTripsIdMessages"
+      summary: "Send a message; safe to retry with the same client_id"
+      tags: ["Phase 4"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MessageInput"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Message"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/share":
+    post:
+      operationId: "postTripsIdShare"
+      summary: "Create an expiring share link"
+      tags: ["Phase 4"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ShareLink"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    delete:
+      operationId: "deleteTripsIdShare"
+      summary: "Stop every share link of this trip"
+      tags: ["Phase 4"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/share/view":
+    post:
+      operationId: "postShareView"
+      summary: "Limited live trip view for a share token"
+      tags: ["Phase 4"]
+      x-access: "public"
+      x-status: "built"
+      security: []
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ShareToken"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SharedTrip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/photo":
+    post:
+      operationId: "postTripsIdPhoto"
+      summary: "Attach a photo already uploaded to the private trip-photos bucket: the problem (customer) or the finished work (driver)"
+      tags: ["Phase 4"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PhotoPath"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/photos":
+    get:
+      operationId: "getTripsIdPhotos"
+      summary: "Links to the photos of a trip, valid for ten minutes"
+      tags: ["Phase 4"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Photos"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/driver/photo":
+    put:
+      operationId: "putDriverPhoto"
+      summary: "Set the photo customers see"
+      tags: ["Phase 4"]
+      x-access: "driver"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PhotoPath"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DriverPhoto"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/driver/today":
+    get:
+      operationId: "getDriverToday"
+      summary: "Jobs, value and cash of today, India time"
+      tags: ["Phase 4"]
+      x-access: "driver"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DriverDay"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/ratings":
+    post:
+      operationId: "postTripsIdRatings"
+      summary: "Rate after completion"
+      tags: ["Phase 4"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RatingInput"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/payment":
+    post:
+      operationId: "postTripsIdPayment"
+      summary: "Hold the price on an open card trip, or pay what is due afterwards. done is true when nothing is left to do"
+      tags: ["Phase 5"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaymentSession"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/payment/check":
+    post:
+      operationId: "postTripsIdPaymentCheck"
+      summary: "Asks the gateway about payments the customer has just confirmed"
+      tags: ["Phase 5"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/tip":
+    post:
+      operationId: "postTripsIdTip"
+      summary: "Tip within 7 days of completion, Rs 10 to Rs 5000 in whole rupees"
+      tags: ["Phase 5"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Amount"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaymentSession"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/receipt":
+    get:
+      operationId: "getTripsIdReceipt"
+      summary: "Receipt"
+      tags: ["Phase 5"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Receipt"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/webhooks/{id}":
+    post:
+      operationId: "postWebhooksId"
+      summary: "Gateway events (stripe); signature verified, duplicates ignored"
+      tags: ["Phase 5"]
+      x-access: "signature"
+      x-status: "built"
+      security: []
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GatewayEvent"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/payout-account":
+    get:
+      operationId: "getProviderPayoutAccount"
+      summary: "Whether payouts are set up"
+      tags: ["Phase 5"]
+      x-access: "provider"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PayoutAccount"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    post:
+      operationId: "postProviderPayoutAccount"
+      summary: "A link to the gateway: onboarding, or the account once details are submitted"
+      tags: ["Phase 5"]
+      x-access: "provider"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Link"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/payments":
+    get:
+      operationId: "getAdminPayments"
+      summary: "Payments: all, attention (disputes, failures) or owed (shares held for providers)"
+      tags: ["Phase 5"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "show", "in": "query", "required": true, "schema": {"type": "string", "enum": ["all", "attention", "owed"]}}, {"name": "q", "in": "query", "schema": {"type": "string"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaymentList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/payments/{id}/settlement":
+    post:
+      operationId: "postAdminPaymentsIdSettlement"
+      summary: "Records that a held share was paid to the provider outside the gateway"
+      tags: ["Phase 5"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SettlementInput"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Settlement"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/payments/{id}/refunds":
+    post:
+      operationId: "postAdminPaymentsIdRefunds"
+      summary: "Full or partial refund. Needs Idempotency-Key"
+      tags: ["Phase 5"]
+      x-access: "admin"
+      x-status: "built"
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+        - {"name": "Idempotency-Key", "in": "header", "required": true, "schema": {"type": "string", "minLength": 8, "maxLength": 80}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RefundInput"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Refund"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/earnings":
+    get:
+      operationId: "getProviderEarnings"
+      summary: "What was earned, held and paid out, with the latest payments"
+      tags: ["Phase 5"]
+      x-access: "provider"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Earnings"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/catalogue":
+    get:
+      operationId: "getProviderCatalogue"
+      summary: "Own prices and stock beside the standard prices"
+      tags: ["Phase 3"]
+      x-access: "provider"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Catalogue"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    put:
+      operationId: "putProviderCatalogue"
+      summary: "Own prices and stock"
+      tags: ["Phase 6"]
+      x-access: "provider"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Catalogue"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Catalogue"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/notifications":
+    get:
+      operationId: "getNotifications"
+      summary: "In-app notifications, newest first, 20 at a time"
+      tags: ["Phase 7"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "cursor", "in": "query", "schema": {"type": "string"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/NotificationList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/notifications/read":
+    post:
+      operationId: "postNotificationsRead"
+      summary: "Mark everything up to this notification as read"
+      tags: ["Phase 7"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"up_to": {"type": "string", "format": "uuid"}}, "required": ["up_to"]}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReadCount"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/push-subscriptions":
+    post:
+      operationId: "postPushSubscriptions"
+      summary: "Register this browser for web push"
+      tags: ["Phase 7"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PushSubscription"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    delete:
+      operationId: "deletePushSubscriptions"
+      summary: "Stop push messages to this browser"
+      tags: ["Phase 7"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"endpoint": {"type": "string"}}, "required": ["endpoint"]}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/profile":
+    put:
+      operationId: "putProviderProfile"
+      summary: "Phone, area, services and opening hours of an approved business"
+      tags: ["Phase 6"]
+      x-access: "provider"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProfileInput"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Provider"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/documents":
+    get:
+      operationId: "getProviderDocuments"
+      summary: "Own documents with short-lived links"
+      tags: ["Phase 6"]
+      x-access: "user"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DocumentList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    post:
+      operationId: "postProviderDocuments"
+      summary: "Register a document uploaded to the provider-documents bucket; applicants may too"
+      tags: ["Phase 6"]
+      x-access: "user"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DocumentInput"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DocumentList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/documents/{id}":
+    delete:
+      operationId: "deleteProviderDocumentsId"
+      summary: "Remove a document that is not accepted, and its file"
+      tags: ["Phase 6"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DocumentList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/provider/ratings":
+    get:
+      operationId: "getProviderRatings"
+      summary: "Stars, comments and acceptance rate"
+      tags: ["Phase 6"]
+      x-access: "provider"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ratings"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/trips/{id}/report":
+    post:
+      operationId: "postTripsIdReport"
+      summary: "Report a problem within 30 days of the end; customer or provider"
+      tags: ["Phase 6"]
+      x-access: "user"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReportInput"}}}}
+      responses:
+        "201": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Trip"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/operations":
+    get:
+      operationId: "getAdminOperations"
+      summary: "Running trips, online drivers and what waits for an admin"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Operations"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/trips":
+    get:
+      operationId: "getAdminTrips"
+      summary: "Search trips by code, customer email or provider; status is one state or \"open\""
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "q", "in": "query", "schema": {"type": "string"}}, {"name": "status", "in": "query", "schema": {"type": "string"}}, {"name": "cursor", "in": "query", "schema": {"type": "string"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminTripList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/trips/{id}/events":
+    get:
+      operationId: "getAdminTripsIdEvents"
+      summary: "Full history: events, offers, reports, and messages when a problem was reported"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TripEvents"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/trips/{id}/end":
+    post:
+      operationId: "postAdminTripsIdEnd"
+      summary: "End a stuck trip at no cost to the customer"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Reason"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/reports":
+    get:
+      operationId: "getAdminReports"
+      summary: "Problems people reported (status: open or resolved)"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "status", "in": "query", "schema": {"type": "string"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReportList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/reports/{id}/answer":
+    post:
+      operationId: "postAdminReportsIdAnswer"
+      summary: "Answer a report once"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Answer"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/providers/{id}/documents":
+    get:
+      operationId: "getAdminProvidersIdDocuments"
+      summary: "A provider's documents with short-lived links"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DocumentList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/documents/{id}/review":
+    post:
+      operationId: "postAdminDocumentsIdReview"
+      summary: "Accept or refuse a document"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DocumentReview"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Document"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/providers/{id}/commission":
+    put:
+      operationId: "putAdminProvidersIdCommission"
+      summary: "Own commission rate for one provider"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CommissionInput"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CommissionInput"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/commission":
+    get:
+      operationId: "getAdminCommission"
+      summary: "Commission providers owe on cash jobs"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OwedCommission"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/providers/{id}/commission-payment":
+    post:
+      operationId: "postAdminProvidersIdCommissionPayment"
+      summary: "Record that a provider paid its cash commission"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CommissionPayment"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CommissionPayment"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/services":
+    get:
+      operationId: "getAdminServices"
+      summary: "Every service, also those switched off"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminServiceList"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/services/{id}":
+    put:
+      operationId: "putAdminServicesId"
+      summary: "Edit a service and its options"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ServiceInput"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ServiceInput"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/settings":
+    get:
+      operationId: "getAdminSettings"
+      summary: "Commission, times, distances and the cancellation fee"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Settings"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+    put:
+      operationId: "putAdminSettings"
+      summary: "Change them for new requests"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Settings"}}}}
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Settings"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+  "/v1/admin/metrics":
+    get:
+      operationId: "getAdminMetrics"
+      summary: "Figures for a period of Indian days, both ends included (from, to as YYYY-MM-DD)"
+      tags: ["Phase 6"]
+      x-access: "admin"
+      x-status: "built"
+      parameters: [{"name": "from", "in": "query", "schema": {"type": "string"}}, {"name": "to", "in": "query", "schema": {"type": "string"}}]
+      responses:
+        "200": {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Metrics"}}}}
+        default: {"$ref": "#/components/responses/Problem"}
+components:
+  securitySchemes: {"session": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "Supabase access token"}}
+  responses: {"Problem": {"description": "Any failure", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}}
+  schemas:
+
+    Error:
+      type: "object"
+      properties:
+        error:
+          type: "object"
+          properties:
+            code: {"type": "string", "description": "Stable, for programs"}
+            message: {"type": "string", "description": "Safe to show"}
+            request_id: {"type": "string"}
+            fields: {"type": "object", "additionalProperties": {"type": "string"}}
+          required: ["code", "message", "request_id"]
+      required: ["error"]
+    Ok: {"type": "object", "properties": {"ok": {"type": "boolean"}}}
+    Ready: {"type": "object", "properties": {"database": {"type": "boolean"}}, "required": ["database"]}
+    Removed: {"type": "object", "properties": {"removed": {"type": "boolean"}}, "required": ["removed"]}
+    Online: {"type": "object", "properties": {"online": {"type": "boolean"}}, "required": ["online"]}
+    Link: {"type": "object", "properties": {"url": {"type": "string", "format": "uri"}}, "required": ["url"]}
+    Amount:
+      type: "object"
+      properties: {"amount_paise": {"type": "integer", "minimum": 0, "description": "Integer paise"}}
+      required: ["amount_paise"]
+    Service:
+      type: "object"
+      properties:
+        id: {"type": "string"}
+        category: {"type": "string", "enum": ["roadside", "emergency"]}
+        need: {"type": "string"}
+        name: {"type": "string"}
+        description: {"type": "string"}
+        helpline: {"type": ["string", "null"]}
+        needs_pickup: {"type": "boolean"}
+        transports_to: {"type": ["string", "null"], "enum": ["garage", "provider", null]}
+        base_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        per_km_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        sort_order: {"type": "integer"}
+        items:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id: {"type": "string"}
+              name: {"type": "string"}
+              unit: {"type": "string"}
+              default_price_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+              max_quantity: {"type": "number"}
+            required: ["id", "name", "unit", "default_price_paise", "max_quantity"]
+      required: ["id", "category", "need", "name"]
+    ServiceList:
+      type: "object"
+      properties: {"services": {"type": "array", "items": {"$ref": "#/components/schemas/Service"}}}
+      required: ["services"]
+    Me:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        email: {"type": "string"}
+        email_verified: {"type": "boolean"}
+        role: {"type": "string", "enum": ["customer", "provider", "driver", "admin"]}
+        full_name: {"type": "string"}
+        phone: {"type": ["string", "null"]}
+        locale: {"type": "string", "enum": ["en", "hi"]}
+        provider:
+          type: ["object", "null"]
+          properties:
+            id: {"type": "string", "format": "uuid"}
+            name: {"type": "string"}
+            status: {"type": "string", "enum": ["pending", "approved", "rejected", "suspended"]}
+            status_reason: {"type": ["string", "null"]}
+            online: {"type": "boolean"}
+        driver:
+          type: ["object", "null"]
+          properties:
+            id: {"type": "string", "format": "uuid"}
+            online: {"type": "boolean"}
+            provider_id: {"type": "string", "format": "uuid"}
+            provider_name: {"type": "string"}
+      required: ["id", "email", "role"]
+    MePatch:
+      type: "object"
+      properties:
+        full_name: {"type": "string", "minLength": 1, "maxLength": 80}
+        phone: {"type": ["string", "null"]}
+        locale: {"type": "string", "enum": ["en", "hi"]}
+    VehicleInput:
+      type: "object"
+      properties:
+        kind: {"type": "string", "enum": ["car", "motorcycle", "scooter", "auto", "van", "truck", "other"]}
+        label: {"type": "string", "minLength": 1, "maxLength": 60}
+        plate: {"type": ["string", "null"]}
+        fuel: {"type": ["string", "null"], "enum": ["petrol", "diesel", "cng", "electric", null]}
+      required: ["kind", "label"]
+    Vehicle:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        kind: {"type": "string", "enum": ["car", "motorcycle", "scooter", "auto", "van", "truck", "other"]}
+        label: {"type": "string", "minLength": 1, "maxLength": 60}
+        plate: {"type": ["string", "null"]}
+        fuel: {"type": ["string", "null"], "enum": ["petrol", "diesel", "cng", "electric", null]}
+      required: ["id", "kind", "label"]
+    VehicleList:
+      type: "object"
+      properties: {"vehicles": {"type": "array", "items": {"$ref": "#/components/schemas/Vehicle"}}}
+      required: ["vehicles"]
+    ProviderInput:
+      type: "object"
+      properties:
+        kind: {"type": "string", "enum": ["petrol_pump", "garage", "tow_company", "hospital", "other"]}
+        name: {"type": "string", "minLength": 2, "maxLength": 100}
+        phone: {"type": "string", "pattern": "^\\+[1-9][0-9]{7,14}$"}
+        address: {"type": "string", "minLength": 3, "maxLength": 300}
+        lat: {"type": "number", "minimum": -90, "maximum": 90}
+        lng: {"type": "number", "minimum": -180, "maximum": 180}
+        service_radius_m: {"type": "integer", "minimum": 500, "maximum": 50000, "default": 10000}
+        services: {"type": "array", "items": {"type": "string"}}
+      required: ["kind", "name", "phone", "address", "lat", "lng", "services"]
+    Provider:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        city_id: {"type": "string"}
+        status: {"type": "string", "enum": ["pending", "approved", "rejected", "suspended"]}
+        status_reason: {"type": ["string", "null"]}
+        online: {"type": "boolean"}
+        kind: {"type": "string", "enum": ["petrol_pump", "garage", "tow_company", "hospital", "other"]}
+        name: {"type": "string", "minLength": 2, "maxLength": 100}
+        phone: {"type": "string", "pattern": "^\\+[1-9][0-9]{7,14}$"}
+        address: {"type": "string", "minLength": 3, "maxLength": 300}
+        lat: {"type": "number", "minimum": -90, "maximum": 90}
+        lng: {"type": "number", "minimum": -180, "maximum": 180}
+        service_radius_m: {"type": "integer", "minimum": 500, "maximum": 50000, "default": 10000}
+        services: {"type": "array", "items": {"type": "string"}}
+        opening_hours: {"$ref": "#/components/schemas/Hours"}
+        open_now: {"type": "boolean"}
+        commission_bps: {"type": "integer"}
+      required: ["id", "status"]
+    Crew:
+      type: "object"
+      properties:
+        drivers:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id: {"type": "string", "format": "uuid"}
+              display_name: {"type": "string"}
+              phone: {"type": ["string", "null"]}
+              vehicle_kind: {"type": "string", "enum": ["scooter", "motorcycle", "van", "tow_truck", "ambulance", "car"]}
+              vehicle_label: {"type": "string"}
+              plate: {"type": ["string", "null"]}
+              online: {"type": "boolean"}
+            required: ["id"]
+        invites:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id: {"type": "string", "format": "uuid"}
+              email: {"type": "string"}
+              vehicle_kind: {"type": "string", "enum": ["scooter", "motorcycle", "van", "tow_truck", "ambulance", "car"]}
+              expires_at: {"type": "string", "format": "date-time"}
+            required: ["id", "email", "vehicle_kind", "expires_at"]
+      required: ["drivers", "invites"]
+    InviteInput:
+      type: "object"
+      properties:
+        email: {"type": "string", "format": "email"}
+        vehicle_kind: {"type": "string", "enum": ["scooter", "motorcycle", "van", "tow_truck", "ambulance", "car"]}
+      required: ["email", "vehicle_kind"]
+    InviteLink:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        email: {"type": "string"}
+        vehicle_kind: {"type": "string", "enum": ["scooter", "motorcycle", "van", "tow_truck", "ambulance", "car"]}
+        expires_at: {"type": "string", "format": "date-time"}
+        link: {"type": "string", "description": "Shown once. The token is in the fragment"}
+      required: ["id", "email", "vehicle_kind", "expires_at", "link"]
+    InviteAccept:
+      type: "object"
+      properties:
+        token: {"type": "string"}
+        display_name: {"type": "string", "maxLength": 80}
+        phone: {"type": "string", "pattern": "^\\+[1-9][0-9]{7,14}$"}
+        plate: {"type": "string"}
+        vehicle_label: {"type": "string", "maxLength": 60}
+      required: ["token", "display_name", "phone", "plate"]
+    Joined:
+      type: "object"
+      properties: {"driver_id": {"type": "string", "format": "uuid"}, "provider_id": {"type": "string", "format": "uuid"}}
+      required: ["driver_id", "provider_id"]
+    AdminProviders:
+      type: "object"
+      properties: {"providers": {"type": "array", "items": {"$ref": "#/components/schemas/Provider"}}}
+      required: ["providers"]
+    Review:
+      type: "object"
+      properties:
+        decision: {"type": "string", "enum": ["approve", "reject", "suspend", "reinstate"]}
+        reason: {"type": "string", "maxLength": 300, "description": "Required to reject or suspend"}
+      required: ["decision"]
+    Reviewed:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        status: {"type": "string", "enum": ["pending", "approved", "rejected", "suspended"]}
+        status_reason: {"type": ["string", "null"]}
+      required: ["id", "status", "status_reason"]
+    AdminUsers:
+      type: "object"
+      properties:
+        users:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id: {"type": "string", "format": "uuid"}
+              email: {"type": "string"}
+              full_name: {"type": "string"}
+              phone: {"type": ["string", "null"]}
+              role: {"type": "string"}
+              suspended_at: {"type": ["string", "null"], "format": "date-time"}
+              suspended_reason: {"type": ["string", "null"]}
+              created_at: {"type": "string", "format": "date-time"}
+      required: ["users"]
+    Suspension:
+      type: "object"
+      properties: {"suspended": {"type": "boolean"}, "reason": {"type": "string", "maxLength": 300}}
+      required: ["suspended"]
+    Suspended:
+      type: "object"
+      properties: {"id": {"type": "string", "format": "uuid"}, "suspended_at": {"type": ["string", "null"], "format": "date-time"}}
+      required: ["id", "suspended_at"]
+    AdminGrant: {"type": "object", "properties": {"admin": {"type": "boolean"}}, "required": ["admin"]}
+    RoleChanged:
+      type: "object"
+      properties: {"id": {"type": "string", "format": "uuid"}, "role": {"type": "string"}}
+      required: ["id", "role"]
+    Place:
+      type: "object"
+      properties:
+        name: {"type": "string"}
+        kind: {"type": "string"}
+        detail: {"type": "string", "description": "What is around it"}
+        lat: {"type": "number", "minimum": -90, "maximum": 90}
+        lng: {"type": "number", "minimum": -180, "maximum": 180}
+      required: ["name", "lat", "lng"]
+    PlaceList:
+      type: "object"
+      properties: {"places": {"type": "array", "items": {"$ref": "#/components/schemas/Place"}}}
+      required: ["places"]
+    Quote:
+      type: "object"
+      properties:
+        base_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        distance_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        items_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        discount_paise: {"type": "integer", "minimum": 0, "description": "Taken off to keep the promised price"}
+        total_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        distance_m: {"type": "integer"}
+      required: ["base_paise", "distance_paise", "items_paise", "total_paise", "distance_m"]
+    NearbyList:
+      type: "object"
+      properties:
+        providers:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id: {"type": "string", "format": "uuid"}
+              name: {"type": "string"}
+              kind: {"type": "string", "enum": ["petrol_pump", "garage", "tow_company", "hospital", "other"]}
+              is_demo: {"type": "boolean"}
+              lat: {"type": "number", "minimum": -90, "maximum": 90}
+              lng: {"type": "number", "minimum": -180, "maximum": 180}
+              distance_m: {"type": "integer"}
+              eta_seconds: {"type": "integer"}
+              rating: {"type": ["number", "null"]}
+              rating_count: {"type": "integer"}
+              route: {"type": "string", "description": "Encoded polyline from the driver to the customer"}
+              quote: {"$ref": "#/components/schemas/Quote"}
+              recommended: {"type": "boolean"}
+      required: ["providers"]
+    Live:
+      type: "object"
+      description: "Where the driver is. The leg fields are missing while they stand still"
+      properties:
+        trip_id: {"type": "string", "format": "uuid"}
+        lat: {"type": "number"}
+        lng: {"type": "number"}
+        heading: {"type": ["number", "null"]}
+        seconds_ago: {"type": "integer"}
+        leg: {"type": ["string", "null"], "description": "pickup, customer or destination"}
+        leg_seconds: {"type": ["integer", "null"], "description": "To the next stop"}
+        leg_m: {"type": ["integer", "null"]}
+        eta_seconds: {"type": ["integer", "null"], "description": "To the customer, including the pickup"}
+        distance_m: {"type": ["integer", "null"]}
+        route_version: {"type": ["integer", "null"], "description": "When it changes, ask for the route again"}
+      required: ["lat", "lng", "heading", "seconds_ago"]
+    Route:
+      type: "object"
+      properties:
+        leg: {"type": "string"}
+        polyline: {"type": "string", "description": "Google encoded polyline, 5 decimals, to the next stop"}
+        polyline_after: {"type": "string", "description": "From the pickup on to the customer, or empty"}
+        total_m: {"type": "integer"}
+        route_version: {"type": "integer"}
+        steps:
+          type: "array"
+          description: "Driver only"
+          items:
+            type: "object"
+            properties: {"turn": {"type": "string", "enum": ["start", "left", "right", "straight", "arrive"]}, "road": {"type": "string"}, "distance_m": {"type": "integer"}, "at_m": {"type": "integer"}}
+            required: ["turn", "road", "distance_m", "at_m"]
+      required: ["leg", "polyline", "polyline_after", "total_m", "route_version"]
+    TripInput:
+      type: "object"
+      properties:
+        service_id: {"type": "string"}
+        lat: {"type": "number", "minimum": -90, "maximum": 90}
+        lng: {"type": "number", "minimum": -180, "maximum": 180}
+        expected_total_paise: {"type": "integer", "description": "The total on screen. A different real price gives 409 price_changed; it never sets the price"}
+        provider_id: {"type": "string", "format": "uuid"}
+        item_id: {"type": "string"}
+        quantity: {"type": "number"}
+        dest_lat: {"type": "number"}
+        dest_lng: {"type": "number"}
+        destination_name: {"type": "string"}
+        vehicle_id: {"type": "string", "format": "uuid"}
+        note: {"type": "string", "maxLength": 500}
+        photo_path: {"type": "string", "description": "A photo already uploaded to trip-photos"}
+        payment_method: {"type": "string", "enum": ["card", "online", "cash"], "description": "card: held at booking, charged on completion. online: paid after the job"}
+      required: ["service_id", "lat", "lng", "payment_method"]
+    Trip:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        code: {"type": "string"}
+        status:
+          type: "string"
+          enum:
+            - "searching"
+            - "offered"
+            - "accepted"
+            - "driver_assigned"
+            - "en_route_to_pickup"
+            - "picked_up"
+            - "en_route_to_customer"
+            - "arrived"
+            - "in_service"
+            - "transporting"
+            - "completed"
+            - "cancelled_by_customer"
+            - "cancelled_by_provider"
+            - "no_provider_found"
+        version: {"type": "integer", "description": "Increases with every change; ignore older broadcasts"}
+        service_id: {"type": "string"}
+        lat: {"type": "number", "minimum": -90, "maximum": 90}
+        lng: {"type": "number", "minimum": -180, "maximum": 180}
+        address: {"type": "string"}
+        total_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        pin: {"type": "string", "description": "Customer only"}
+        eta_seconds: {"type": ["integer", "null"]}
+        price: {"$ref": "#/components/schemas/Quote"}
+        quoted_paise: {"type": "integer", "description": "Customer only. total_paise never goes above it"}
+        payout_paise: {"type": "integer", "description": "Provider only"}
+        payment: {"$ref": "#/components/schemas/TripPayment"}
+        pin_locked: {"type": "boolean"}
+        offer: {"type": ["object", "null"], "description": "Customer only: provider_name and seconds_left"}
+        next: {"type": ["string", "null"], "description": "Driver only: the next stage"}
+        customer: {"type": "object", "description": "Provider and driver only: first name, and phone while the trip is open"}
+        events: {"type": "array", "items": {"type": "object"}}
+        provider: {"type": ["object", "null"]}
+        driver: {"type": ["object", "null"]}
+        live: {"anyOf": [{"$ref": "#/components/schemas/Live"}, {"type": "null"}]}
+        my_stars: {"type": ["integer", "null"], "description": "The rating this person gave"}
+        photos: {"type": "object", "description": "Which photos exist: problem, proof, driver"}
+        created_at: {"type": "string", "format": "date-time"}
+      required: ["id", "code", "status", "version"]
+    TripList:
+      type: "object"
+      properties: {"trips": {"type": "array", "items": {"$ref": "#/components/schemas/Trip"}}, "next_cursor": {"type": ["string", "null"]}}
+      required: ["trips", "next_cursor"]
+    CancelQuote:
+      type: "object"
+      properties: {"fee_paise": {"type": "integer", "minimum": 0, "description": "Integer paise"}}
+      required: ["fee_paise"]
+    Cancel: {"type": "object", "properties": {"reason": {"type": "string", "maxLength": 300}, "fee_paise": {"type": "integer", "description": "The fee shown to the customer; 409 fee_changed when it is no longer right"}}}
+    OfferList:
+      type: "object"
+      properties:
+        jobs: {"type": "array", "items": {"$ref": "#/components/schemas/Trip"}}
+        drivers: {"type": "array", "items": {"type": "object"}}
+        offers:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id: {"type": "string", "format": "uuid"}
+              trip_id: {"type": "string", "format": "uuid"}
+              service_id: {"type": "string"}
+              payout_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+              distance_m: {"type": "integer"}
+              eta_seconds: {"type": "integer"}
+              seconds_left: {"type": "number"}
+              expires_at: {"type": "string", "format": "date-time"}
+            required: ["id", "trip_id", "service_id", "payout_paise", "distance_m", "eta_seconds", "expires_at"]
+      required: ["offers"]
+    AssignDriver: {"type": "object", "properties": {"driver_id": {"type": "string", "format": "uuid"}}, "required": ["driver_id"]}
+    DriverState:
+      type: "object"
+      properties: {"online": {"type": "boolean"}, "active_trip_id": {"type": ["string", "null"], "format": "uuid"}, "live": {"anyOf": [{"$ref": "#/components/schemas/Live"}, {"type": "null"}]}}
+      required: ["online", "active_trip_id"]
+    LocationBatch:
+      type: "object"
+      properties:
+        positions:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              lat: {"type": "number", "minimum": -90, "maximum": 90}
+              lng: {"type": "number", "minimum": -180, "maximum": 180}
+              heading: {"type": "number"}
+              speed_mps: {"type": "number"}
+              accuracy_m: {"type": "number"}
+              recorded_at: {"type": "string", "format": "date-time"}
+            required: ["lat", "lng", "recorded_at"]
+      required: ["positions"]
+    Advance:
+      type: "object"
+      properties:
+        to:
+          type: "string"
+          enum:
+            - "searching"
+            - "offered"
+            - "accepted"
+            - "driver_assigned"
+            - "en_route_to_pickup"
+            - "picked_up"
+            - "en_route_to_customer"
+            - "arrived"
+            - "in_service"
+            - "transporting"
+            - "completed"
+            - "cancelled_by_customer"
+            - "cancelled_by_provider"
+            - "no_provider_found"
+        pin: {"type": "string", "pattern": "^[0-9]{4}$"}
+        proof_photo_path: {"type": "string"}
+        lat: {"type": "number", "minimum": -90, "maximum": 90}
+        lng: {"type": "number", "minimum": -180, "maximum": 180}
+      required: ["to"]
+    MessageInput:
+      type: "object"
+      properties: {"body": {"type": "string", "minLength": 1, "maxLength": 1000}, "client_id": {"type": "string"}}
+      required: ["body", "client_id"]
+    Message:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        from: {"type": "string", "enum": ["customer", "provider", "driver"]}
+        body: {"type": "string"}
+        client_id: {"type": "string"}
+        created_at: {"type": "string", "format": "date-time"}
+      required: ["id", "from", "body", "client_id", "created_at"]
+    MessageList:
+      type: "object"
+      properties: {"messages": {"type": "array", "items": {"$ref": "#/components/schemas/Message"}}}
+      required: ["messages"]
+    ShareLink:
+      type: "object"
+      properties: {"url": {"type": "string"}, "expires_at": {"type": "string", "format": "date-time"}}
+      required: ["url", "expires_at"]
+    ShareToken: {"type": "object", "properties": {"token": {"type": "string"}}, "required": ["token"]}
+    SharedTrip:
+      type: "object"
+      properties:
+        status:
+          type: "string"
+          enum:
+            - "searching"
+            - "offered"
+            - "accepted"
+            - "driver_assigned"
+            - "en_route_to_pickup"
+            - "picked_up"
+            - "en_route_to_customer"
+            - "arrived"
+            - "in_service"
+            - "transporting"
+            - "completed"
+            - "cancelled_by_customer"
+            - "cancelled_by_provider"
+            - "no_provider_found"
+        need: {"type": "string"}
+        customer_name: {"type": "string", "description": "First name"}
+        provider_name: {"type": ["string", "null"]}
+        ended_at: {"type": ["string", "null"], "format": "date-time"}
+        driver: {"type": ["object", "null"], "description": "Name, vehicle and plate, only while the trip is open. Never a phone number"}
+        at: {"type": ["object", "null"]}
+        destination: {"type": ["object", "null"]}
+        live: {"type": ["object", "null"], "description": "Live, with polyline and polyline_after"}
+      required: ["status", "need"]
+    RatingInput:
+      type: "object"
+      description: "A customer rates the provider and driver together; they rate the customer. Once each, within 7 days"
+      properties:
+        stars: {"type": "integer", "minimum": 1, "maximum": 5}
+        comment: {"type": "string", "maxLength": 500}
+      required: ["stars"]
+    PhotoPath: {"type": "object", "properties": {"path": {"type": "string", "description": "<own user id>/<name>.jpg"}}, "required": ["path"]}
+    Photos: {"type": "object", "properties": {"problem": {"type": ["string", "null"]}, "proof": {"type": ["string", "null"]}, "driver": {"type": ["string", "null"]}}, "required": ["problem", "proof", "driver"]}
+    DriverPhoto: {"type": "object", "properties": {"photo": {"type": "string"}}, "required": ["photo"]}
+    DriverDay:
+      type: "object"
+      properties: {"jobs": {"type": "integer"}, "total_paise": {"type": "integer"}, "cash_paise": {"type": "integer"}, "rating": {"type": ["number", "null"]}, "has_photo": {"type": "boolean"}}
+      required: ["jobs", "total_paise", "cash_paise", "rating", "has_photo"]
+    TripPayment:
+      type: "object"
+      description: "Customer only"
+      properties:
+        state: {"type": "string", "enum": ["needs_card", "held", "later", "cash", "charging", "due", "paid", "refunded", "partially_refunded", "disputed", "none"]}
+        amount_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        refunded_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        tip_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        tip_allowed: {"type": "boolean"}
+        method: {"type": ["string", "null"]}
+        again: {"type": "boolean", "description": "A hold existed before, for another provider or until it ran out"}
+        problem: {"type": ["string", "null"]}
+      required: ["state", "amount_paise", "refunded_paise", "tip_paise", "tip_allowed", "method", "again", "problem"]
+    PaymentSession:
+      type: "object"
+      description: "Only done is present when it is true"
+      properties:
+        done: {"type": "boolean"}
+        gateway: {"type": "string"}
+        client_secret: {"type": "string"}
+        saved_cards_secret: {"type": "string"}
+        hold: {"type": "boolean"}
+        amount_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+      required: ["done"]
+    Receipt:
+      type: "object"
+      properties:
+        code: {"type": "string"}
+        status: {"type": "string"}
+        service_name: {"type": "string"}
+        provider_name: {"type": ["string", "null"]}
+        customer_name: {"type": "string"}
+        price: {"description": "A Quote; null when cancelled"}
+        cancel_fee_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        payments: {"type": "array", "items": {"type": "object"}}
+        paid_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        refunded_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        due_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        ended_at: {"type": "string", "format": "date-time"}
+      required: ["code", "payments", "paid_paise", "refunded_paise", "due_paise"]
+    PayoutAccount:
+      type: "object"
+      properties: {"available": {"type": "boolean"}, "started": {"type": "boolean"}, "submitted": {"type": "boolean"}, "ready": {"type": "boolean"}}
+      required: ["available", "started", "submitted", "ready"]
+    PaymentList:
+      type: "object"
+      properties: {"payments": {"type": "array", "items": {"type": "object"}}}
+      required: ["payments"]
+    SettlementInput:
+      type: "object"
+      properties: {"reference": {"type": "string", "minLength": 3, "maxLength": 200}}
+      required: ["reference"]
+    Settlement:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        settled_at: {"type": "string", "format": "date-time"}
+        provider_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+      required: ["id", "settled_at", "provider_paise"]
+    GatewayEvent: {"type": "object"}
+    RefundInput:
+      type: "object"
+      properties: {"amount_paise": {"type": "integer", "minimum": 0, "description": "Integer paise"}, "reason": {"type": "string", "minLength": 3}}
+      required: ["amount_paise", "reason"]
+    Refund:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        amount_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        status: {"type": "string"}
+      required: ["id", "amount_paise", "status"]
+    Earnings:
+      type: "object"
+      properties:
+        to_bank_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        held_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        settled_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        cash_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        cash_commission_paise: {"type": "integer", "minimum": 0, "description": "Integer paise"}
+        payments: {"type": "array", "items": {"type": "object"}}
+        payouts: {"type": "array", "items": {"type": "object"}}
+      required: ["to_bank_paise", "held_paise", "settled_paise", "cash_paise", "cash_commission_paise", "payments", "payouts"]
+    Catalogue:
+      type: "object"
+      properties: {"services": {"type": "array", "items": {"type": "object"}}, "items": {"type": "array", "items": {"type": "object"}}}
+      required: ["services", "items"]
+    NotificationList:
+      type: "object"
+      properties: {"notifications": {"type": "array", "items": {"$ref": "#/components/schemas/Notification"}}, "unread": {"type": "integer"}, "push_key": {"type": ["string", "null"], "description": "Public key for PushManager.subscribe, or null when push is not set up"}, "next_cursor": {"type": ["string", "null"]}}
+      required: ["notifications", "unread", "push_key", "next_cursor"]
+    Notification: {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "kind": {"type": "string"}, "side": {"type": "string", "enum": ["customer", "driver", "provider"]}, "trip_id": {"type": ["string", "null"]}, "data": {"type": "object"}, "read": {"type": "boolean"}, "created_at": {"type": "string"}}, "required": ["id", "kind", "read", "created_at"]}
+    ReadCount: {"type": "object", "properties": {"read": {"type": "integer"}}, "required": ["read"]}
+    PushSubscription:
+      type: "object"
+      properties: {"endpoint": {"type": "string", "format": "uri"}, "p256dh": {"type": "string"}, "auth": {"type": "string"}}
+      required: ["endpoint", "p256dh", "auth"]
+    Hours: {"type": "object", "description": "Local opening hours. {} is always open; a missing or empty day is closed; closing at or before opening runs past midnight.", "additionalProperties": {"type": "array", "maxItems": 1, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"}}}}
+    ProfileInput: {"type": "object", "properties": {"phone": {"type": "string"}, "service_radius_m": {"type": "integer", "minimum": 500, "maximum": 50000}, "services": {"type": "array", "items": {"type": "string"}}, "opening_hours": {"$ref": "#/components/schemas/Hours"}}, "required": ["phone", "service_radius_m", "services", "opening_hours"]}
+    DocumentInput: {"type": "object", "properties": {"kind": {"type": "string", "enum": ["business_registration", "gst", "licence", "identity", "insurance", "other"]}, "path": {"type": "string"}}, "required": ["kind", "path"]}
+    Document: {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "kind": {"type": "string"}, "status": {"type": "string", "enum": ["pending", "accepted", "rejected"]}, "note": {"type": ["string", "null"]}, "uploaded_at": {"type": "string"}, "link": {"type": ["string", "null"], "description": "Works for ten minutes"}, "pdf": {"type": "boolean"}}, "required": ["id", "kind", "status"]}
+    DocumentList: {"type": "object", "properties": {"documents": {"type": "array", "items": {"$ref": "#/components/schemas/Document"}}}}
+    DocumentReview: {"type": "object", "properties": {"decision": {"type": "string", "enum": ["accept", "reject"]}, "note": {"type": "string", "description": "Required to reject"}}, "required": ["decision"]}
+    Ratings: {"type": "object", "properties": {"average": {"type": ["number", "null"]}, "count": {"type": "integer"}, "offers": {"type": "integer"}, "accepted": {"type": "integer"}, "stars": {"type": "array", "description": "How many of 5, 4, 3, 2 and 1 stars", "items": {"type": "integer"}}, "latest": {"type": "array", "items": {"type": "object", "properties": {"stars": {"type": "integer"}, "comment": {"type": ["string", "null"]}, "created_at": {"type": "string"}, "code": {"type": "string"}, "driver": {"type": ["string", "null"]}}}}}}
+    ReportInput: {"type": "object", "properties": {"reason": {"type": "string", "enum": ["price", "quality", "behaviour", "no_show", "damage", "payment", "other"]}, "body": {"type": "string", "minLength": 3, "maxLength": 1000}}, "required": ["reason", "body"]}
+    ReportList: {"type": "object", "properties": {"reports": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "trip_id": {"type": "string", "format": "uuid"}, "code": {"type": "string"}, "role": {"type": "string", "enum": ["customer", "provider"]}, "reason": {"type": "string"}, "body": {"type": "string"}, "status": {"type": "string", "enum": ["open", "resolved"]}, "answer": {"type": ["string", "null"]}, "created_at": {"type": "string"}, "person": {"type": "string"}, "email": {"type": "string"}, "provider_name": {"type": ["string", "null"]}}}}}}
+    Answer: {"type": "object", "properties": {"answer": {"type": "string", "minLength": 3, "maxLength": 1000}}, "required": ["answer"]}
+    Reason: {"type": "object", "properties": {"reason": {"type": "string", "minLength": 3, "maxLength": 300}}, "required": ["reason"]}
+    Operations: {"type": "object", "properties": {"trips": {"type": "array", "items": {"type": "object"}}, "drivers": {"type": "array", "items": {"type": "object"}}, "providers_online": {"type": "integer"}, "waiting": {"type": "object", "properties": {"providers": {"type": "integer"}, "reports": {"type": "integer"}}}}}
+    AdminTripList: {"type": "object", "properties": {"trips": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "code": {"type": "string"}, "status": {"type": "string"}, "need": {"type": "string"}, "total_paise": {"type": "integer"}, "customer_email": {"type": "string"}, "provider_name": {"type": ["string", "null"]}, "driver_name": {"type": ["string", "null"]}, "reported": {"type": "boolean"}, "ended_by_admin": {"type": "boolean"}, "created_at": {"type": "string"}}}}, "next_cursor": {"type": ["string", "null"]}}}
+    TripEvents: {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "code": {"type": "string"}, "status": {"type": "string"}, "events": {"type": "array", "items": {"type": "object", "properties": {"from_status": {"type": ["string", "null"]}, "to_status": {"type": "string"}, "actor_role": {"type": "string", "enum": ["customer", "provider", "driver", "admin", "system"]}, "actor_name": {"type": ["string", "null"]}, "detail": {"type": "object"}, "at": {"type": "string"}, "lat": {"type": ["number", "null"]}, "lng": {"type": ["number", "null"]}}}}, "offers": {"type": "array", "items": {"type": "object"}}, "reports": {"type": "array", "items": {"type": "object"}}, "messages": {"type": ["array", "null"], "description": "Only when a problem was reported", "items": {"type": "object"}}}}
+    CommissionInput: {"type": "object", "properties": {"commission_bps": {"type": ["integer", "null"], "minimum": 0, "maximum": 5000, "description": "null: the standard rate"}}, "required": ["commission_bps"]}
+    OwedCommission: {"type": "object", "properties": {"owed": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "name": {"type": "string"}, "phone": {"type": ["string", "null"]}, "jobs": {"type": "integer"}, "owed_paise": {"type": "integer"}, "since": {"type": "string"}}}}}}
+    CommissionPayment: {"type": "object", "properties": {"amount_paise": {"type": "integer", "description": "The amount shown; 409 amount_changed when it is no longer right"}, "reference": {"type": "string", "minLength": 3, "maxLength": 200}}, "required": ["amount_paise", "reference"]}
+    AdminServiceList: {"type": "object", "properties": {"services": {"type": "array", "items": {"$ref": "#/components/schemas/ServiceInput"}}}}
+    ServiceInput: {"type": "object", "properties": {"need": {"type": "string"}, "name": {"type": "string"}, "description": {"type": "string"}, "active": {"type": "boolean"}, "base_paise": {"type": "integer"}, "per_km_paise": {"type": "integer"}, "items": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "default_price_paise": {"type": "integer"}, "max_quantity": {"type": "integer"}, "active": {"type": "boolean"}}}}}, "required": ["need", "name", "description", "active"], "description": "Emergencies stay free and active whatever is sent"}
+    Settings: {"type": "object", "properties": {"commission_bps": {"type": "integer"}, "offer_seconds": {"type": "integer"}, "search_seconds": {"type": "integer"}, "search_radii_m": {"type": "array", "items": {"type": "integer"}}, "cancel_fee_paise": {"type": "integer"}, "cancel_grace_seconds": {"type": "integer"}}, "required": ["commission_bps", "offer_seconds", "search_seconds", "search_radii_m", "cancel_fee_paise", "cancel_grace_seconds"]}
+    Metrics: {"type": "object", "properties": {"requests": {"type": "integer"}, "open": {"type": "integer"}, "completed": {"type": "integer"}, "cancelled": {"type": "integer"}, "unanswered": {"type": "integer"}, "completion_rate": {"type": ["number", "null"]}, "acceptance_rate": {"type": ["number", "null"]}, "average_arrival_seconds": {"type": ["integer", "null"]}, "paid_paise": {"type": "integer"}, "revenue_paise": {"type": "integer"}, "cash_revenue_paise": {"type": "integer"}, "includes_demo": {"type": "boolean"}, "days": {"type": "array", "items": {"type": "object"}}, "services": {"type": "array", "items": {"type": "object"}}}}

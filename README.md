@@ -1,148 +1,66 @@
-# MotoResQ – Emergency Fuel & Mechanic Assistance
+# MotoResQ
 
-MotoResQ is a web-based emergency assistance platform that connects stranded vehicle owners with nearby fuel stations and mechanics in real time. The project uses live location tracking and an optimized pathfinding algorithm to help users receive assistance as quickly as possible.
+Connects stranded vehicle owners with nearby petrol pumps, mechanics and tow trucks. Next.js client, C++20 server, Supabase.
+To put it online, follow [docs/deployment.md](docs/deployment.md).
+See [docs/plan.md](docs/plan.md) for what is built, [docs/architecture.md](docs/architecture.md) for how it works and [docs/openapi.yaml](docs/openapi.yaml) for the API.
 
-Designed as an academic team project, MotoResQ demonstrates the integration of networking, algorithms, geolocation, and modern web technologies into a practical real-world solution.
+## Run it locally (Windows)
 
----
+You need Node 22+, Visual Studio 2022 Build Tools with C++, and WSL with Ubuntu.
 
-##  Features
-
--  Request emergency fuel delivery or mechanic assistance
--  Real-time user location tracking
--  Interactive map powered by OpenStreetMap
--  Fast route calculation using the A* pathfinding algorithm
--  Dedicated dashboard for service providers
--  Live request tracking from user to provider
--  Responsive and user-friendly interface
-
----
-
-##  Tech Stack
-
-| Technology | Purpose |
-|------------|---------|
-| **C++ (C++11)** | Backend Server |
-| **Winsock2** | Socket Programming & HTTP Communication |
-| **HTML5** | Structure |
-| **CSS3** | Styling |
-| **JavaScript** | Frontend Logic |
-| **Leaflet.js** | Interactive Maps |
-| **OpenStreetMap** | Map Tiles |
-| **JSON** | Data Storage |
-| **A* Algorithm** | Route Optimization |
-
----
-
-##  Project Structure
-
-```text
-MotoResQ/
-│
-├── motoresq_server.cpp      # Backend server and API handling
-├── index.html               # User interface
-├── script.js                # User-side logic
-├── provider.html            # Provider dashboard
-├── provider.js              # Provider functionality
-├── delivery.html            # Delivery tracking page
-├── delivery.js              # Live tracking logic
-├── providers.json           # Service provider database
-└── README.md
-```
-
----
-
-##  How It Works
-
-1. The user requests emergency assistance.
-2. The application fetches the user's current location.
-3. Nearby fuel stations and mechanics are identified.
-4. The A* algorithm calculates the optimal route.
-5. The nearest provider receives the request.
-6. The user can track the service request in real time.
-
----
-
-##  Getting Started
-
-### Clone the repository
+**1. Database and sign-in.** Without Docker, in Ubuntu from the repository folder:
 
 ```bash
-git clone https://github.com/mohityadav24952-ai/MotoResQ.git
+bash tools/local-stack/setup.sh     # once, downloads into ~/.motoresq-dev
+bash tools/local-stack/start.sh     # keep it running; --reset wipes the local database
 ```
 
-### Navigate to the project directory
+With Docker, `npx supabase start` replaces both.
 
-```bash
-cd MotoResQ
+The start script prints `SUPABASE_SECRET_KEY`. Put it in `.env` in the next step: live tracking and photos need it.
+
+**2. Server.** In PowerShell. The first build compiles OpenSSL and Drogon and takes a while; later builds take seconds.
+
+```powershell
+copy .env.example .env
+powershell -ExecutionPolicy Bypass -File tools\server.ps1 build
+powershell -ExecutionPolicy Bypass -File tools\server.ps1 run
 ```
 
-### Start the backend server
+**Payments stand-in.** In another PowerShell window. It plays Stripe with test cards and no real money; skip it once you have Stripe keys.
 
-Compile the C++ server using your preferred compiler.
-
-Example (MinGW):
-
-```bash
-g++ motoresq_server.cpp -o server -lws2_32
+```powershell
+node tools/stripe-local.mjs
 ```
 
-Run the executable:
+**3. Client.**
 
-```bash
-server.exe
+```powershell
+cd client
+copy .env.example .env.local
+npm install
+npm run dev
 ```
 
-Finally, open `index.html` in your browser.
+Open http://localhost:3000. Confirmation emails appear at http://127.0.0.1:54321/mail (light stack) or http://127.0.0.1:54324 (Supabase CLI).
+To try a whole job alone, book with a provider marked as demo: its driver comes to you along real roads (`DEMO_MODE`, `DEMO_SPEED`).
+To get push messages, run `node tools/vapid.mjs`, add the line it prints to `.env` and restart the server. Receipts appear on the same page as the confirmation emails.
+To make yourself the first admin, see [docs/architecture.md](docs/architecture.md#first-admin).
 
----
+## Tests
 
-## 📸 Screenshots
+```powershell
+powershell -File tools\server.ps1 test   # C++: tokens, validation, configuration, A* against Dijkstra
+cd client; npm test; npm run lint; npm run typecheck
+cd tests; npm install; npm run rls; npm run api   # need the stack, the server, the payments stand-in and SUPABASE_SECRET_KEY
+cd tests; npm run restart   # crash and demo-driver tests; stop the server first, it starts its own
+cd tests; npx playwright install chromium; npm run e2e   # also needs the client running
+cd client; npm run build:demo; cd ../tests; npm run demo   # public demo; also needs tools/local-stack/demo.sh
+```
 
-Add screenshots of:
+GitHub Actions runs all of these on every push (`.github/workflows/ci.yml`).
 
-- Home Page
-- User Dashboard
-- Provider Dashboard
-- Live Tracking
-- Route Visualization
+## With Docker
+`docker compose up` runs the server, client and payments stand-in after `npx supabase start`. See the notes at the top of [docker-compose.yml](docker-compose.yml). This has not been tried yet.
 
----
-
-##  Challenges Faced
-
-- Implementing HTTP communication using Winsock2
-- Integrating real-time geolocation
-- Synchronizing user, provider, and delivery workflows
-- Optimizing route calculation using the A* algorithm
-- Managing service provider data with JSON
-
----
-
-##  Future Improvements
-
-- User Authentication
-- Database Integration (MongoDB/MySQL)
-- Payment Gateway
-- Push Notifications
-- Mobile Application
-- Admin Dashboard
-- Multi-city Support
-
----
-
-
-
-##  License
-
-This project is developed for educational purposes.
-
----
-
-##  Author
-
-**Suraj barthwal**
-
----
-
- If you found this project helpful, don't forget to give it a star!
+The integration tests refuse to run against anything but this machine.

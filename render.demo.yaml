@@ -1,0 +1,65 @@
+# The public demo: its own two services and its own Supabase project, with pretend money and pretend helpers.
+# In Render choose this file as the Blueprint path. Replace OWNER as in render.yaml. Steps: docs/deployment.md, "Public demo".
+services:
+  - type: web
+    name: motoresq-demo-server
+    runtime: image
+    image:
+      url: ghcr.io/OWNER/motoresq-demo:latest
+      creds:
+        fromRegistryCreds:
+          name: github
+    region: singapore
+    plan: 0.5c-512mb
+    numInstances: 1
+    healthCheckPath: /health
+    envVars:
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DB_CONNECTIONS
+        value: "5"
+      - key: DEMO_SPEED
+        value: "8"
+      - key: PUBLIC_URL           # this service's own address, https://motoresq-demo-server.onrender.com
+        sync: false
+      - key: APP_URL              # the demo client's address
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL         # of the demo's own Supabase project
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+
+  - type: web
+    name: motoresq-demo
+    runtime: node
+    rootDir: client
+    region: singapore
+    plan: 0.5c-512mb
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start -- -H 0.0.0.0
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_PUBLIC_DEMO
+        value: "true"
+      - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        value: pk_test_local_stand_in
+      - key: NEXT_PUBLIC_STRIPE_JS # the demo server's address followed by /demo-pay/stripe.js
+        sync: false
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_MAP_STYLE_LIGHT
+        sync: false
+      - key: NEXT_PUBLIC_MAP_STYLE_DARK
+        sync: false

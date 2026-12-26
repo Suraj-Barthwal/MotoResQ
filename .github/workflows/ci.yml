@@ -1,0 +1,150 @@
+# Checks every change. On main it also publishes the server image and asks Render to run exactly that image.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  client:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    defaults: { run: { working-directory: client } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: client/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: cp .env.example .env.local
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # Also compiles and runs the C++ tests. The first run builds every library and is slow; later runs reuse them.
+  server:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: server
+          target: server
+          load: true
+          tags: motoresq-server
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Take the program out for the integration tests
+        run: |
+          id=$(docker create motoresq-server)
+          docker cp "$id:/app/motoresq_server" motoresq_server
+          docker rm "$id"
+      - uses: actions/upload-artifact@v7
+        with: { name: server, path: motoresq_server, retention-days: 1 }
+
+  # The real Postgres and Supabase services, the real server and three browsers.
+  integration:
+    needs: server
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    env:
+      SERVER_BINARY: server/build/motoresq_server
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: "client/package-lock.json\ntests/package-lock.json" }
+      - uses: actions/download-artifact@v8
+        with: { name: server, path: server/build }
+      - name: Start the local Supabase
+        run: |
+          chmod +x server/build/motoresq_server
+          sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bash tools/local-stack/setup.sh
+          nohup bash tools/local-stack/start.sh > stack.log 2>&1 &
+          for i in $(seq 90); do grep -q SUPABASE_SECRET_KEY stack.log && break; sleep 1; done
+          key=$(sed -n 's/^SUPABASE_SECRET_KEY=//p' stack.log); test -n "$key"
+          echo "::add-mask::$key"
+          echo "SUPABASE_SECRET_KEY=$key" >> "$GITHUB_ENV"
+          cp .env.example .env
+          sed -i "s|^SUPABASE_SECRET_KEY=.*|SUPABASE_SECRET_KEY=$key|" .env
+          node tools/vapid.mjs >> .env
+          nohup node tools/stripe-local.mjs > payments.log 2>&1 &
+      - run: npm ci
+        working-directory: tests
+      - name: Database rules
+        run: npm run rls
+        working-directory: tests
+      - name: Crashes and demo drivers
+        run: npm run restart
+        working-directory: tests
+      - name: API
+        run: |
+          (set -a; . ./.env; set +a; nohup "$SERVER_BINARY" > server.log 2>&1 &)
+          for i in $(seq 30); do curl -sf localhost:8787/ready && break; sleep 1; done
+          cd tests && npm run api
+      - name: Browsers
+        run: |
+          (cd client && npm ci && cp .env.example .env.local && npm run build && (nohup npm start > ../client.log 2>&1 &))
+          cd tests && npx playwright install --with-deps chromium && npm run e2e
+      - name: Public demo
+        run: |
+          nohup bash tools/local-stack/demo.sh > demo.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:54331/auth/v1/health && break; sleep 1; done
+          (cd client && npm run build:demo)
+          cd tests && npm run demo
+      - if: failure()
+        run: tail -n 40 ./*.log
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: browser-failures, path: tests/test-results, retention-days: 7 }
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [client, server, integration]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - id: name
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v7
+        with:
+          context: server
+          target: server
+          push: true
+          tags: |
+            ghcr.io/${{ steps.name.outputs.owner }}/motoresq-server:${{ github.sha }}
+            ghcr.io/${{ steps.name.outputs.owner }}/motoresq-server:latest
+          cache-from: type=gha
+      - uses: docker/build-push-action@v7
+        with:
+          context: server
+          target: demo
+          build-contexts: tools=tools
+          push: true
+          tags: |
+            ghcr.io/${{ steps.name.outputs.owner }}/motoresq-demo:${{ github.sha }}
+            ghcr.io/${{ steps.name.outputs.owner }}/motoresq-demo:latest
+          cache-from: type=gha
+      - name: Tell Render to run these images
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          DEMO_HOOK: ${{ secrets.RENDER_DEMO_DEPLOY_HOOK }}
+          IMAGES: ghcr.io%2F${{ steps.name.outputs.owner }}%2F
+        run: |
+          deploy() { [ -z "$1" ] && echo "No deploy hook set for $2, skipping" || curl -fsS -o /dev/null "$1&imgURL=${IMAGES}$2%3A${GITHUB_SHA}"; }
+          deploy "$HOOK" motoresq-server
+          deploy "$DEMO_HOOK" motoresq-demo

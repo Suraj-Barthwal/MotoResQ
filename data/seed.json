@@ -1,0 +1,922 @@
+{
+ "services": [
+  {
+   "id": "ambulance",
+   "need": "Someone is hurt",
+   "name": "Ambulance",
+   "desc": "Ambulance from the nearest hospital",
+   "group": "emergency",
+   "base": 0,
+   "per_km": 0,
+   "work_s": 180,
+   "emergency": true,
+   "call": "108",
+   "transport": "provider"
+  },
+  {
+   "id": "police",
+   "need": "I feel unsafe",
+   "name": "Police",
+   "desc": "Patrol for a crash, theft or threat",
+   "group": "emergency",
+   "base": 0,
+   "per_km": 0,
+   "work_s": 600,
+   "emergency": true,
+   "call": "112"
+  },
+  {
+   "id": "fire",
+   "need": "Fire or trapped",
+   "name": "Fire and rescue",
+   "desc": "Vehicle fire, or someone trapped inside",
+   "group": "emergency",
+   "base": 0,
+   "per_km": 0,
+   "work_s": 900,
+   "emergency": true,
+   "call": "112"
+  },
+  {
+   "id": "fuel",
+   "need": "Out of fuel",
+   "name": "Fuel delivery",
+   "desc": "Petrol or diesel brought to you",
+   "group": "roadside",
+   "base": 79,
+   "per_km": 12,
+   "work_s": 240,
+   "pickup": true,
+   "items": [
+    {
+     "id": "petrol",
+     "name": "Petrol",
+     "unit": "litre",
+     "price": 95
+    },
+    {
+     "id": "diesel",
+     "name": "Diesel",
+     "unit": "litre",
+     "price": 90
+    }
+   ],
+   "max_qty": 10
+  },
+  {
+   "id": "mechanic",
+   "need": "Engine trouble",
+   "name": "Mechanic",
+   "desc": "On-the-spot repair by a mechanic",
+   "group": "roadside",
+   "base": 249,
+   "per_km": 14,
+   "work_s": 1500
+  },
+  {
+   "id": "puncture",
+   "need": "Flat tyre",
+   "name": "Tyre repair",
+   "desc": "Puncture fix or spare wheel fitting",
+   "group": "roadside",
+   "base": 149,
+   "per_km": 12,
+   "work_s": 900
+  },
+  {
+   "id": "battery",
+   "need": "Won't start",
+   "name": "Battery jump start",
+   "desc": "Jump start, or a battery check",
+   "group": "roadside",
+   "base": 199,
+   "per_km": 12,
+   "work_s": 480
+  },
+  {
+   "id": "tow",
+   "need": "Can't be driven",
+   "name": "Tow truck",
+   "desc": "Towed to a garage you choose",
+   "group": "roadside",
+   "base": 699,
+   "per_km": 32,
+   "work_s": 480,
+   "transport": "garage"
+  },
+  {
+   "id": "ev",
+   "need": "EV out of charge",
+   "name": "Mobile EV charging",
+   "desc": "Enough charge to reach a station",
+   "group": "roadside",
+   "base": 299,
+   "per_km": 14,
+   "work_s": 1500
+  },
+  {
+   "id": "lockout",
+   "need": "Locked out",
+   "name": "Lockout help",
+   "desc": "Doors opened without damage",
+   "group": "roadside",
+   "base": 249,
+   "per_km": 12,
+   "work_s": 600
+  }
+ ],
+ "providers": [
+  {
+   "id": "F1",
+   "name": "Indian Oil Petrol Pump",
+   "services": [
+    "fuel"
+   ],
+   "lat": 30.3165,
+   "lng": 78.0322,
+   "phone": "0135-2654321",
+   "address": "Rajpur Road",
+   "rating": 4.5
+  },
+  {
+   "id": "F2",
+   "name": "HP Petrol Pump",
+   "services": [
+    "fuel"
+   ],
+   "lat": 30.3256,
+   "lng": 78.0438,
+   "phone": "0135-2712345",
+   "address": "Clock Tower",
+   "rating": 4.3
+  },
+  {
+   "id": "F3",
+   "name": "Bharat Petroleum",
+   "services": [
+    "fuel",
+    "ev"
+   ],
+   "lat": 30.3371,
+   "lng": 78.0215,
+   "phone": "0135-2623456",
+   "address": "Saharanpur Road",
+   "rating": 4.6
+  },
+  {
+   "id": "F4",
+   "name": "Reliance Fuel Station",
+   "services": [
+    "fuel",
+    "ev"
+   ],
+   "lat": 30.3098,
+   "lng": 78.0089,
+   "phone": "0135-2678901",
+   "address": "Chakrata Road",
+   "rating": 4.4
+  },
+  {
+   "id": "F5",
+   "name": "Essar Oil Pump",
+   "services": [
+    "fuel"
+   ],
+   "lat": 30.3421,
+   "lng": 78.0512,
+   "phone": "0135-2745678",
+   "address": "ISBT",
+   "rating": 4.2
+  },
+  {
+   "id": "F6",
+   "name": "Nayara Energy",
+   "services": [
+    "fuel"
+   ],
+   "lat": 30.3295,
+   "lng": 78.0387,
+   "phone": "0135-2789012",
+   "address": "Ballupur",
+   "rating": 4.1
+  },
+  {
+   "id": "M1",
+   "name": "Maruti Suzuki Service",
+   "services": [
+    "mechanic",
+    "battery",
+    "tow"
+   ],
+   "lat": 30.3201,
+   "lng": 78.0412,
+   "phone": "0135-2656789",
+   "address": "Rajpur Road",
+   "rating": 4.7
+  },
+  {
+   "id": "M2",
+   "name": "Honda Car Care Center",
+   "services": [
+    "mechanic",
+    "battery",
+    "puncture"
+   ],
+   "lat": 30.3345,
+   "lng": 78.0298,
+   "phone": "0135-2734567",
+   "address": "Saharanpur Road",
+   "rating": 4.6
+  },
+  {
+   "id": "M3",
+   "name": "Mahindra Service",
+   "services": [
+    "mechanic",
+    "battery",
+    "tow"
+   ],
+   "lat": 30.3152,
+   "lng": 78.0156,
+   "phone": "0135-2678901",
+   "address": "Chakrata Road",
+   "rating": 4.5
+  },
+  {
+   "id": "M4",
+   "name": "Tata Motors Service",
+   "services": [
+    "mechanic",
+    "battery",
+    "ev"
+   ],
+   "lat": 30.3402,
+   "lng": 78.0456,
+   "phone": "0135-2789012",
+   "address": "ISBT Area",
+   "rating": 4.4
+  },
+  {
+   "id": "M5",
+   "name": "24x7 Roadside Assistance",
+   "services": [
+    "mechanic",
+    "battery",
+    "puncture",
+    "tow",
+    "lockout"
+   ],
+   "lat": 30.3255,
+   "lng": 78.0523,
+   "phone": "0135-2890123",
+   "address": "Clock Tower",
+   "rating": 4.3
+  },
+  {
+   "id": "M6",
+   "name": "Hyundai Motor Plaza",
+   "services": [
+    "mechanic",
+    "battery",
+    "ev"
+   ],
+   "lat": 30.3289,
+   "lng": 78.0345,
+   "phone": "0135-2765432",
+   "address": "Ballupur Chowk",
+   "rating": 4.5
+  },
+  {
+   "id": "M7",
+   "name": "Bosch Car Service",
+   "services": [
+    "mechanic",
+    "battery",
+    "puncture"
+   ],
+   "lat": 30.3123,
+   "lng": 78.0218,
+   "phone": "0135-2654321",
+   "address": "Garhi Cantt",
+   "rating": 4.6
+  },
+  {
+   "id": "T1",
+   "name": "Pahadi Towing",
+   "services": [
+    "tow"
+   ],
+   "lat": 30.2905,
+   "lng": 78.048,
+   "phone": "",
+   "address": "Haridwar Road",
+   "rating": 4.5
+  },
+  {
+   "id": "T2",
+   "name": "Shivalik Recovery",
+   "services": [
+    "tow",
+    "puncture"
+   ],
+   "lat": 30.348,
+   "lng": 78.001,
+   "phone": "",
+   "address": "Chakrata Road",
+   "rating": 4.4
+  },
+  {
+   "id": "P1",
+   "name": "Doon Tyre Point",
+   "services": [
+    "puncture"
+   ],
+   "lat": 30.305,
+   "lng": 78.0405,
+   "phone": "",
+   "address": "Dharampur",
+   "rating": 4.6
+  },
+  {
+   "id": "P2",
+   "name": "Mussoorie Road Tyres",
+   "services": [
+    "puncture",
+    "battery"
+   ],
+   "lat": 30.364,
+   "lng": 78.07,
+   "phone": "",
+   "address": "Rajpur Road",
+   "rating": 4.5
+  },
+  {
+   "id": "P3",
+   "name": "Balliwala Punctures",
+   "services": [
+    "puncture",
+    "lockout"
+   ],
+   "lat": 30.329,
+   "lng": 78.0105,
+   "phone": "",
+   "address": "Balliwala Chowk",
+   "rating": 4.3
+  },
+  {
+   "id": "E1",
+   "name": "VoltAid Mobile Charging",
+   "services": [
+    "ev",
+    "battery"
+   ],
+   "lat": 30.33,
+   "lng": 78.056,
+   "phone": "",
+   "address": "Survey Chowk",
+   "rating": 4.7
+  },
+  {
+   "id": "L1",
+   "name": "Doon Key and Lock",
+   "services": [
+    "lockout"
+   ],
+   "lat": 30.322,
+   "lng": 78.035,
+   "phone": "",
+   "address": "Paltan Bazaar",
+   "rating": 4.5
+  },
+  {
+   "id": "H1",
+   "name": "Doon Valley Trauma Centre",
+   "services": [
+    "ambulance"
+   ],
+   "lat": 30.3215,
+   "lng": 78.04,
+   "phone": "108",
+   "address": "Near Clock Tower",
+   "rating": 4.8
+  },
+  {
+   "id": "H2",
+   "name": "Rispana Emergency Hospital",
+   "services": [
+    "ambulance"
+   ],
+   "lat": 30.296,
+   "lng": 78.056,
+   "phone": "108",
+   "address": "Haridwar Road",
+   "rating": 4.7
+  },
+  {
+   "id": "H3",
+   "name": "Cantt General Hospital",
+   "services": [
+    "ambulance"
+   ],
+   "lat": 30.341,
+   "lng": 78.017,
+   "phone": "108",
+   "address": "Garhi Cantt",
+   "rating": 4.6
+  },
+  {
+   "id": "H4",
+   "name": "Rajpur Hills Hospital",
+   "services": [
+    "ambulance"
+   ],
+   "lat": 30.368,
+   "lng": 78.074,
+   "phone": "108",
+   "address": "Rajpur Road",
+   "rating": 4.7
+  },
+  {
+   "id": "C1",
+   "name": "Highway Patrol Unit 1",
+   "services": [
+    "police"
+   ],
+   "lat": 30.319,
+   "lng": 78.033,
+   "phone": "112",
+   "address": "City centre",
+   "rating": 4.6
+  },
+  {
+   "id": "C2",
+   "name": "Highway Patrol Unit 2",
+   "services": [
+    "police"
+   ],
+   "lat": 30.293,
+   "lng": 78.031,
+   "phone": "112",
+   "address": "Saharanpur Road",
+   "rating": 4.5
+  },
+  {
+   "id": "C3",
+   "name": "Highway Patrol Unit 3",
+   "services": [
+    "police"
+   ],
+   "lat": 30.356,
+   "lng": 78.062,
+   "phone": "112",
+   "address": "Rajpur Road",
+   "rating": 4.5
+  },
+  {
+   "id": "R1",
+   "name": "Central Fire Station",
+   "services": [
+    "fire"
+   ],
+   "lat": 30.323,
+   "lng": 78.046,
+   "phone": "112",
+   "address": "City centre",
+   "rating": 4.8
+  },
+  {
+   "id": "R2",
+   "name": "West Fire Station",
+   "services": [
+    "fire"
+   ],
+   "lat": 30.327,
+   "lng": 78.006,
+   "phone": "112",
+   "address": "Chakrata Road",
+   "rating": 4.7
+  }
+ ],
+ "crews": [
+  {
+   "id": "F1-1",
+   "provider_id": "F1",
+   "name": "Aman Rawat",
+   "kind": "scooter",
+   "vehicle": "Service scooter 11",
+   "lat": 30.3165,
+   "lng": 78.0322,
+   "rating": 4.7
+  },
+  {
+   "id": "F1-2",
+   "provider_id": "F1",
+   "name": "Neha Negi",
+   "kind": "scooter",
+   "vehicle": "Service scooter 12",
+   "lat": 30.313079,
+   "lng": 78.032487,
+   "rating": 4.5
+  },
+  {
+   "id": "F2-1",
+   "provider_id": "F2",
+   "name": "Vikram Bisht",
+   "kind": "scooter",
+   "vehicle": "Service scooter 13",
+   "lat": 30.3256,
+   "lng": 78.0438,
+   "rating": 4.2
+  },
+  {
+   "id": "F3-1",
+   "provider_id": "F3",
+   "name": "Pooja Thapa",
+   "kind": "scooter",
+   "vehicle": "Service scooter 14",
+   "lat": 30.3371,
+   "lng": 78.0215,
+   "rating": 4.3
+  },
+  {
+   "id": "F3-2",
+   "provider_id": "F3",
+   "name": "Karan Mehra",
+   "kind": "scooter",
+   "vehicle": "Service scooter 15",
+   "lat": 30.336496,
+   "lng": 78.024115,
+   "rating": 4.3
+  },
+  {
+   "id": "F4-1",
+   "provider_id": "F4",
+   "name": "Ritu Chauhan",
+   "kind": "scooter",
+   "vehicle": "Service scooter 16",
+   "lat": 30.3098,
+   "lng": 78.0089,
+   "rating": 4.9
+  },
+  {
+   "id": "F5-1",
+   "provider_id": "F5",
+   "name": "Deepak Joshi",
+   "kind": "scooter",
+   "vehicle": "Service scooter 17",
+   "lat": 30.3421,
+   "lng": 78.0512,
+   "rating": 4.9
+  },
+  {
+   "id": "F6-1",
+   "provider_id": "F6",
+   "name": "Sana Khan",
+   "kind": "scooter",
+   "vehicle": "Service scooter 18",
+   "lat": 30.3295,
+   "lng": 78.0387,
+   "rating": 4.4
+  },
+  {
+   "id": "M1-1",
+   "provider_id": "M1",
+   "name": "Arjun Pundir",
+   "kind": "tow",
+   "vehicle": "Flatbed tow truck 19",
+   "lat": 30.3201,
+   "lng": 78.0412,
+   "rating": 4.4
+  },
+  {
+   "id": "M1-2",
+   "provider_id": "M1",
+   "name": "Meera Gusain",
+   "kind": "van",
+   "vehicle": "Workshop van 20",
+   "lat": 30.322629,
+   "lng": 78.038646,
+   "rating": 4.6
+  },
+  {
+   "id": "M2-1",
+   "provider_id": "M2",
+   "name": "Imran Ali",
+   "kind": "van",
+   "vehicle": "Workshop van 21",
+   "lat": 30.3345,
+   "lng": 78.0298,
+   "rating": 4.6
+  },
+  {
+   "id": "M3-1",
+   "provider_id": "M3",
+   "name": "Kavita Panwar",
+   "kind": "tow",
+   "vehicle": "Flatbed tow truck 22",
+   "lat": 30.3152,
+   "lng": 78.0156,
+   "rating": 4.3
+  },
+  {
+   "id": "M4-1",
+   "provider_id": "M4",
+   "name": "Rohit Semwal",
+   "kind": "van",
+   "vehicle": "Workshop van 23",
+   "lat": 30.3402,
+   "lng": 78.0456,
+   "rating": 4.4
+  },
+  {
+   "id": "M5-1",
+   "provider_id": "M5",
+   "name": "Anita Dobhal",
+   "kind": "tow",
+   "vehicle": "Flatbed tow truck 24",
+   "lat": 30.3255,
+   "lng": 78.0523,
+   "rating": 4.4
+  },
+  {
+   "id": "M5-2",
+   "provider_id": "M5",
+   "name": "Naveen Kandari",
+   "kind": "van",
+   "vehicle": "Workshop van 25",
+   "lat": 30.327855,
+   "lng": 78.053892,
+   "rating": 4.4
+  },
+  {
+   "id": "M5-3",
+   "provider_id": "M5",
+   "name": "Simran Kaur",
+   "kind": "van",
+   "vehicle": "Workshop van 26",
+   "lat": 30.326095,
+   "lng": 78.052502,
+   "rating": 4.8
+  },
+  {
+   "id": "M6-1",
+   "provider_id": "M6",
+   "name": "Gaurav Nautiyal",
+   "kind": "van",
+   "vehicle": "Workshop van 27",
+   "lat": 30.3289,
+   "lng": 78.0345,
+   "rating": 4.9
+  },
+  {
+   "id": "M7-1",
+   "provider_id": "M7",
+   "name": "Priya Bhandari",
+   "kind": "van",
+   "vehicle": "Workshop van 28",
+   "lat": 30.3123,
+   "lng": 78.0218,
+   "rating": 4.7
+  },
+  {
+   "id": "T1-1",
+   "provider_id": "T1",
+   "name": "Sunil Aswal",
+   "kind": "tow",
+   "vehicle": "Flatbed tow truck 29",
+   "lat": 30.2905,
+   "lng": 78.048,
+   "rating": 4.2
+  },
+  {
+   "id": "T1-2",
+   "provider_id": "T1",
+   "name": "Tara Gurung",
+   "kind": "tow",
+   "vehicle": "Flatbed tow truck 30",
+   "lat": 30.291846,
+   "lng": 78.050117,
+   "rating": 4.6
+  },
+  {
+   "id": "T2-1",
+   "provider_id": "T2",
+   "name": "Harish Uniyal",
+   "kind": "tow",
+   "vehicle": "Flatbed tow truck 31",
+   "lat": 30.348,
+   "lng": 78.001,
+   "rating": 4.7
+  },
+  {
+   "id": "P1-1",
+   "provider_id": "P1",
+   "name": "Divya Rana",
+   "kind": "scooter",
+   "vehicle": "Service scooter 32",
+   "lat": 30.305,
+   "lng": 78.0405,
+   "rating": 4.5
+  },
+  {
+   "id": "P1-2",
+   "provider_id": "P1",
+   "name": "Mohsin Ansari",
+   "kind": "scooter",
+   "vehicle": "Service scooter 33",
+   "lat": 30.30772,
+   "lng": 78.044057,
+   "rating": 4.5
+  },
+  {
+   "id": "P2-1",
+   "provider_id": "P2",
+   "name": "Shreya Kothari",
+   "kind": "scooter",
+   "vehicle": "Service scooter 34",
+   "lat": 30.364,
+   "lng": 78.07,
+   "rating": 4.7
+  },
+  {
+   "id": "P3-1",
+   "provider_id": "P3",
+   "name": "Pankaj Bahuguna",
+   "kind": "scooter",
+   "vehicle": "Service scooter 35",
+   "lat": 30.329,
+   "lng": 78.0105,
+   "rating": 4.8
+  },
+  {
+   "id": "E1-1",
+   "provider_id": "E1",
+   "name": "Lata Pant",
+   "kind": "van",
+   "vehicle": "Workshop van 36",
+   "lat": 30.33,
+   "lng": 78.056,
+   "rating": 4.7
+  },
+  {
+   "id": "E1-2",
+   "provider_id": "E1",
+   "name": "Yash Tomar",
+   "kind": "van",
+   "vehicle": "Workshop van 37",
+   "lat": 30.326181,
+   "lng": 78.055694,
+   "rating": 4.3
+  },
+  {
+   "id": "L1-1",
+   "provider_id": "L1",
+   "name": "Geeta Farswan",
+   "kind": "scooter",
+   "vehicle": "Service scooter 38",
+   "lat": 30.322,
+   "lng": 78.035,
+   "rating": 4.7
+  },
+  {
+   "id": "L1-2",
+   "provider_id": "L1",
+   "name": "Rakesh Maithani",
+   "kind": "scooter",
+   "vehicle": "Service scooter 39",
+   "lat": 30.319035,
+   "lng": 78.032981,
+   "rating": 4.5
+  },
+  {
+   "id": "H1-1",
+   "provider_id": "H1",
+   "name": "Nisha Lama",
+   "kind": "ambulance",
+   "vehicle": "Ambulance 40",
+   "lat": 30.3215,
+   "lng": 78.04,
+   "rating": 4.5
+  },
+  {
+   "id": "H1-2",
+   "provider_id": "H1",
+   "name": "Ajay Kukreti",
+   "kind": "ambulance",
+   "vehicle": "Ambulance 41",
+   "lat": 30.321896,
+   "lng": 78.043067,
+   "rating": 4.8
+  },
+  {
+   "id": "H2-1",
+   "provider_id": "H2",
+   "name": "Farah Siddiqui",
+   "kind": "ambulance",
+   "vehicle": "Ambulance 42",
+   "lat": 30.296,
+   "lng": 78.056,
+   "rating": 4.5
+  },
+  {
+   "id": "H2-2",
+   "provider_id": "H2",
+   "name": "Manoj Badoni",
+   "kind": "ambulance",
+   "vehicle": "Ambulance 43",
+   "lat": 30.29487,
+   "lng": 78.059074,
+   "rating": 4.9
+  },
+  {
+   "id": "H3-1",
+   "provider_id": "H3",
+   "name": "Ruchi Dhyani",
+   "kind": "ambulance",
+   "vehicle": "Ambulance 44",
+   "lat": 30.341,
+   "lng": 78.017,
+   "rating": 4.4
+  },
+  {
+   "id": "H4-1",
+   "provider_id": "H4",
+   "name": "Tenzin Dorje",
+   "kind": "ambulance",
+   "vehicle": "Ambulance 45",
+   "lat": 30.368,
+   "lng": 78.074,
+   "rating": 4.6
+  },
+  {
+   "id": "C1-1",
+   "provider_id": "C1",
+   "name": "Swati Bhatt",
+   "kind": "police",
+   "vehicle": "Patrol car 46",
+   "lat": 30.319,
+   "lng": 78.033,
+   "rating": 4.5
+  },
+  {
+   "id": "C1-2",
+   "provider_id": "C1",
+   "name": "Kunal Sajwan",
+   "kind": "police",
+   "vehicle": "Patrol car 47",
+   "lat": 30.317954,
+   "lng": 78.033531,
+   "rating": 4.9
+  },
+  {
+   "id": "C2-1",
+   "provider_id": "C2",
+   "name": "Asha Rawat",
+   "kind": "police",
+   "vehicle": "Patrol car 48",
+   "lat": 30.293,
+   "lng": 78.031,
+   "rating": 4.6
+  },
+  {
+   "id": "C3-1",
+   "provider_id": "C3",
+   "name": "Faizan Malik",
+   "kind": "police",
+   "vehicle": "Patrol car 49",
+   "lat": 30.356,
+   "lng": 78.062,
+   "rating": 4.8
+  },
+  {
+   "id": "R1-1",
+   "provider_id": "R1",
+   "name": "Jyoti Kala",
+   "kind": "fire",
+   "vehicle": "Fire engine 50",
+   "lat": 30.323,
+   "lng": 78.046,
+   "rating": 4.8
+  },
+  {
+   "id": "R1-2",
+   "provider_id": "R1",
+   "name": "Vivek Barthwal",
+   "kind": "fire",
+   "vehicle": "Fire engine 51",
+   "lat": 30.322139,
+   "lng": 78.045192,
+   "rating": 4.3
+  },
+  {
+   "id": "R2-1",
+   "provider_id": "R2",
+   "name": "Isha Juyal",
+   "kind": "fire",
+   "vehicle": "Fire engine 52",
+   "lat": 30.327,
+   "lng": 78.006,
+   "rating": 4.2
+  }
+ ]
+}
