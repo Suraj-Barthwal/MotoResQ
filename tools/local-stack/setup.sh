@@ -12,7 +12,8 @@ fetch_postgres() {
   local opt=(-o Dir::State::lists="$D/apt/lists" -o Dir::Cache="$D/apt/cache" -o APT::Sandbox::User="" -o Debug::NoLocking=1)
   apt-get "${opt[@]}" update -qq
   cd "$D/debs"
-  apt-get "${opt[@]}" install -s --no-install-recommends postgresql-18 postgresql-18-postgis-3 postgresql-18-postgis-3-scripts | awk '/^Inst/{print $2}' \
+  # --reinstall, or a machine that already has Postgres (GitHub's do) would leave it out of the list.
+  apt-get "${opt[@]}" install -s --reinstall --no-install-recommends postgresql-18 postgresql-client-18 postgresql-18-postgis-3 postgresql-18-postgis-3-scripts | awk '/^Inst/{print $2}' \
     | xargs -P 6 -n 8 apt-get "${opt[@]}" download -qq
   for f in *.deb; do dpkg -x "$f" "$D/root"; done
   # Normally created by the package's install step.
